@@ -9,8 +9,8 @@ window.TIENDA_CONFIG = {
     // URL base de la API. El frontend (Netlify) y la API (Hostinger) están en dominios distintos.
     // En la PC se usa la API local; publicado, la de Hostinger. Reemplazá el dominio por el real.
     apiUrl: ['localhost', '127.0.0.1'].includes(location.hostname)
-        ? 'http://localhost:3000/api/v1'
-        : 'https://TU-DOMINIO-HOSTINGER/api/v1',
+        ? 'https://tienda-api.emalderete.com/api/v1'
+        : 'http://localhost:3000/api/v1',
 
     moneda: { locale: 'es-AR', codigo: 'USD' },
 
