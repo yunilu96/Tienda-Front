@@ -25,3 +25,5 @@ Recomendado: formato `.jpg`, cuadradas o 4:3, fondo blanco, alrededor de 800 px 
 
 Para usar otro nombre, otra extensión (.png, .webp) o un link externo, actualizá el
 producto con `PUT /api/v1/productos/:id` enviando `"imagen": "/img/productos/archivo.png"`.
+
+.
