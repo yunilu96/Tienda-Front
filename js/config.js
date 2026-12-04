@@ -4,7 +4,7 @@
 // =====================================================================
 window.TIENDA_CONFIG = {
     nombre: 'TechStore',
-    eslogan: 'Tecnología para jugar, crear y trabajar',
+    eslogan: 'Especialistas en Logitech: gaming, streaming y productividad',
 
     // URL base de la API. El frontend (Netlify) y la API (Hostinger) están en dominios distintos.
     // En la PC se usa la API local; publicado, la de Hostinger. Reemplazá el dominio por el real.
@@ -26,29 +26,29 @@ window.TIENDA_CONFIG = {
     // "#catalogo", "#contacto" o "categoria:<nombre>" para filtrar el catálogo.
     slides: [
         {
-            titulo: 'Tecnología para jugar, crear y trabajar',
-            texto: 'Mirá el catálogo y consultanos por lo que te interese. Respondemos por WhatsApp, email o redes.',
-            boton: 'Ver catálogo', enlace: '#catalogo', icono: 'monitores',
+            titulo: 'Todo Logitech en un solo lugar',
+            texto: 'Auriculares, micrófonos, parlantes y teclados originales. Mirá el catálogo y consultanos por lo que te interese.',
+            boton: 'Ver catálogo', enlace: '#catalogo', icono: 'teclados',
             fondo: 'linear-gradient(120deg, #1a2a55 0%, #0f1115 70%)',
         },
         {
-            titulo: 'Sonido que se siente',
-            texto: 'Auriculares, micrófonos y parlantes de las mejores marcas para gaming y streaming.',
+            titulo: 'Logitech G para gaming',
+            texto: 'Auriculares inalámbricos con sonido envolvente y micrófono para jugar sin cables.',
             boton: 'Ver auriculares', enlace: 'categoria:auriculares', icono: 'auriculares',
             fondo: 'linear-gradient(120deg, #3a1f52 0%, #0f1115 70%)',
         },
         {
-            titulo: 'Armá tu PC a medida',
-            texto: 'Te asesoramos para elegir placa madre, periféricos y monitor según tu presupuesto.',
-            boton: 'Pedir asesoramiento', enlace: '#contacto', icono: 'placas-madre',
+            titulo: 'Tu voz, con calidad de estudio',
+            texto: 'Micrófonos Yeti para streaming, podcasts y videollamadas.',
+            boton: 'Ver micrófonos', enlace: 'categoria:microfonos', icono: 'microfonos',
             fondo: 'linear-gradient(120deg, #123f37 0%, #0f1115 70%)',
         },
     ],
 
     servicios: [
-        { titulo: 'Armado de PC a medida', texto: 'Te ayudamos a elegir componentes compatibles según tu presupuesto y uso.' },
-        { titulo: 'Asesoramiento gratuito', texto: '¿No sabés qué monitor o auricular te conviene? Escribinos y te orientamos.' },
+        { titulo: 'Asesoramiento Logitech', texto: '¿G Pro, G733 o G435? Te ayudamos a elegir el modelo justo para tu uso y presupuesto.' },
+        { titulo: 'Configuración G HUB', texto: 'Te mostramos cómo configurar luces RGB, macros y ecualizador con el software de Logitech.' },
         { titulo: 'Envíos a todo el país', texto: 'Coordinamos el envío o el retiro por nuestro local una vez confirmada la compra.' },
-        { titulo: 'Garantía oficial', texto: 'Todos los productos son nuevos, originales y cuentan con garantía.' },
+        { titulo: 'Productos originales', texto: 'Todos los productos son nuevos, originales y cuentan con garantía del fabricante.' },
     ],
 };
