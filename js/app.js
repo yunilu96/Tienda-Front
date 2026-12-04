@@ -51,7 +51,7 @@
         : 'Hola! Quería hacer una consulta sobre sus productos.';
 
     const enlaces = {
-        whatsapp: (p) => `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(mensajeConsulta(p))}`,
+        whatsapp: (p) => `https://wa.me/${contacto.whatsapp || ''}?text=${encodeURIComponent(mensajeConsulta(p))}`,
         email: (p) => `mailto:${contacto.email}?subject=${encodeURIComponent(p ? `Consulta: ${p.nombre}` : 'Consulta')}&body=${encodeURIComponent(mensajeConsulta(p))}`,
         instagram: () => `https://instagram.com/${contacto.instagram}`,
         facebook: () => `https://facebook.com/${contacto.facebook}`,

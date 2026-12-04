@@ -14,7 +14,8 @@ window.TIENDA_CONFIG = {
 
     contacto: {
         // Número en formato internacional, sin "+" ni espacios. Ej: 5493511234567
-        whatsapp: '5490000000000',
+        // Si queda vacío (''), el botón abre WhatsApp con el mensaje listo y se elige el contacto.
+        whatsapp: '',
         email: 'contacto@techstore.com',
         instagram: 'techstore',          // usuario sin "@"
         facebook: 'techstore',           // página sin la URL
