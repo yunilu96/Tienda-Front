@@ -31,14 +31,14 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 .hero-slide.con-imagen {
     background:
         linear-gradient(90deg, rgba(10, 12, 18, .92) 0%, rgba(10, 12, 18, .72) 50%, rgba(10, 12, 18, .2) 100%),
-        var(--imagen) center / cover no-repeat,
+        var(--imagen) var(--pos, center) / cover no-repeat,
         #0f1115;
 }
 @media (max-width: 767.98px) {
     .hero-slide.con-imagen {
         background:
             linear-gradient(rgba(10, 12, 18, .72), rgba(10, 12, 18, .72)),
-            var(--imagen) center / cover no-repeat,
+            var(--imagen) var(--pos, center) / cover no-repeat,
             #0f1115;
     }
 }

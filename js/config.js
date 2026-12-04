@@ -27,27 +27,36 @@ window.TIENDA_CONFIG = {
     // "#catalogo", "#contacto" o "categoria:<nombre>" para filtrar el catálogo.
     // "imagen" (opcional): foto de fondo, ej. '/img/slides/gaming.jpg' (apaisada, ~1920x800).
     // Con imagen no se muestra el ícono; si queda vacía ('') se usa el degradé de "fondo".
+    // "posicion" (opcional): qué parte de la foto mostrar si se recorta, ej. 'center 30%'
+    // (0% = arriba, 100% = abajo). Sirve para fotos verticales.
     slides: [
         {
             titulo: 'Todo Logitech en un solo lugar',
             texto: 'Auriculares, micrófonos, parlantes y teclados originales. Mirá el catálogo y consultanos por lo que te interese.',
             boton: 'Ver catálogo', enlace: '#catalogo', icono: 'teclados',
             fondo: 'linear-gradient(120deg, #1a2a55 0%, #0f1115 70%)',
-            imagen: '/img/slides/todo-logitech.jpg',
+            imagen: '/img/slides/todo-logitech.jpg', posicion: 'center 63%',
         },
         {
             titulo: 'Logitech G para gaming',
             texto: 'Auriculares inalámbricos con sonido envolvente y micrófono para jugar sin cables.',
             boton: 'Ver auriculares', enlace: 'categoria:auriculares', icono: 'auriculares',
             fondo: 'linear-gradient(120deg, #3a1f52 0%, #0f1115 70%)',
-            imagen: '/img/slides/gaming.jpg',
+            imagen: '/img/slides/auriculares-sonido.jpg', posicion: 'center 18%',
         },
         {
             titulo: 'Tu voz, con calidad de estudio',
             texto: 'Micrófonos Yeti para streaming, podcasts y videollamadas.',
             boton: 'Ver micrófonos', enlace: 'categoria:microfonos', icono: 'microfonos',
             fondo: 'linear-gradient(120deg, #123f37 0%, #0f1115 70%)',
-            imagen: '/img/slides/microfonos.jpg',
+            imagen: '/img/slides/microfonos.jpg', posicion: 'center 40%',
+        },
+        {
+            titulo: 'Armá tu setup Logitech G',
+            texto: 'Teclados, auriculares y parlantes que combinan entre sí. Te asesoramos para elegir según tu presupuesto.',
+            boton: 'Pedir asesoramiento', enlace: '#contacto', icono: 'teclados',
+            fondo: 'linear-gradient(120deg, #1a2a55 0%, #0f1115 70%)',
+            imagen: '/img/slides/gaming.jpg', posicion: 'center 45%',
         },
     ],
 

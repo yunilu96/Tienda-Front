@@ -91,7 +91,7 @@
         $('#hero-slides').innerHTML = CONFIG.slides.map((s, i) => `
             <div class="carousel-item ${i === 0 ? 'active' : ''}">
                 <div class="hero-slide ${s.imagen ? 'con-imagen' : ''}"
-                     style="--fondo: ${escapar(s.fondo)}${s.imagen ? `; --imagen: url('${escapar(s.imagen)}')` : ''}">
+                     style="--fondo: ${escapar(s.fondo)}${s.imagen ? `; --imagen: url('${escapar(s.imagen)}')` : ''}${s.posicion ? `; --pos: ${escapar(s.posicion)}` : ''}">
                     <div class="container">
                         <div class="row align-items-center">
                             <div class="col-md-7 px-md-5">
