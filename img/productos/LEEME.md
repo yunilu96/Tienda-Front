@@ -22,6 +22,10 @@ Recomendado: formato `.jpg`, cuadradas o 4:3, fondo blanco, alrededor de 800 px 
 | Logitech G915 TKL           | teclados    | logitech-g915-tkl.jpg            |
 | Logitech G213 Prodigy       | teclados    | logitech-g213-prodigy.jpg        |
 | Logitech MX Keys S          | teclados    | logitech-mx-keys-s.jpg           |
+| Logitech G502 X             | mouses      | logitech-g502-x.jpg              |
+| Logitech G Pro X Superlight 2 | mouses    | logitech-g-pro-x-superlight-2.jpg |
+| Logitech G305 Lightspeed    | mouses      | logitech-g305-lightspeed.jpg     |
+| Logitech MX Master 3S       | mouses      | logitech-mx-master-3s.jpg        |
 
 Para usar otro nombre, otra extensión (.png, .webp) o un link externo, actualizá el
 producto con `PUT /api/v1/productos/:id` enviando `"imagen": "/img/productos/archivo.png"`.
