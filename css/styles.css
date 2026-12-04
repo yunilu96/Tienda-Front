@@ -27,6 +27,21 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
     height: 100%; display: flex; align-items: center;
     background: var(--fondo, linear-gradient(135deg, #1a2440, #0f1115));
 }
+/* Slide con foto de fondo: se oscurece el lado del texto para que se lea */
+.hero-slide.con-imagen {
+    background:
+        linear-gradient(90deg, rgba(10, 12, 18, .92) 0%, rgba(10, 12, 18, .72) 50%, rgba(10, 12, 18, .2) 100%),
+        var(--imagen) center / cover no-repeat,
+        #0f1115;
+}
+@media (max-width: 767.98px) {
+    .hero-slide.con-imagen {
+        background:
+            linear-gradient(rgba(10, 12, 18, .72), rgba(10, 12, 18, .72)),
+            var(--imagen) center / cover no-repeat,
+            #0f1115;
+    }
+}
 .hero-slide h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
 .hero-slide p { font-size: 1.15rem; color: #c3c8d4; max-width: 520px; }
 .hero-icono { color: rgba(255, 255, 255, .85); }

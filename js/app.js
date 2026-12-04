@@ -90,7 +90,8 @@
 
         $('#hero-slides').innerHTML = CONFIG.slides.map((s, i) => `
             <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                <div class="hero-slide" style="--fondo: ${escapar(s.fondo)}">
+                <div class="hero-slide ${s.imagen ? 'con-imagen' : ''}"
+                     style="--fondo: ${escapar(s.fondo)}${s.imagen ? `; --imagen: url('${escapar(s.imagen)}')` : ''}">
                     <div class="container">
                         <div class="row align-items-center">
                             <div class="col-md-7 px-md-5">
@@ -100,7 +101,7 @@
                                    class="btn btn-primary btn-lg rounded-pill px-4"
                                    ${s.enlace.startsWith('categoria:') ? `data-filtrar="${escapar(s.enlace.split(':')[1])}"` : ''}>${escapar(s.boton)}</a>
                             </div>
-                            <div class="col-md-5 d-none d-md-flex justify-content-center hero-icono">${categoria(s.icono).icono}</div>
+                            ${s.imagen ? '' : `<div class="col-md-5 d-none d-md-flex justify-content-center hero-icono">${categoria(s.icono).icono}</div>`}
                         </div>
                     </div>
                 </div>

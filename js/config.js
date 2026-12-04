@@ -25,24 +25,29 @@ window.TIENDA_CONFIG = {
 
     // Slides del carrusel principal. "icono" es una categoría; "enlace" puede ser
     // "#catalogo", "#contacto" o "categoria:<nombre>" para filtrar el catálogo.
+    // "imagen" (opcional): foto de fondo, ej. '/img/slides/gaming.jpg' (apaisada, ~1920x800).
+    // Con imagen no se muestra el ícono; si queda vacía ('') se usa el degradé de "fondo".
     slides: [
         {
             titulo: 'Todo Logitech en un solo lugar',
             texto: 'Auriculares, micrófonos, parlantes y teclados originales. Mirá el catálogo y consultanos por lo que te interese.',
             boton: 'Ver catálogo', enlace: '#catalogo', icono: 'teclados',
             fondo: 'linear-gradient(120deg, #1a2a55 0%, #0f1115 70%)',
+            imagen: '',
         },
         {
             titulo: 'Logitech G para gaming',
             texto: 'Auriculares inalámbricos con sonido envolvente y micrófono para jugar sin cables.',
             boton: 'Ver auriculares', enlace: 'categoria:auriculares', icono: 'auriculares',
             fondo: 'linear-gradient(120deg, #3a1f52 0%, #0f1115 70%)',
+            imagen: '',
         },
         {
             titulo: 'Tu voz, con calidad de estudio',
             texto: 'Micrófonos Yeti para streaming, podcasts y videollamadas.',
             boton: 'Ver micrófonos', enlace: 'categoria:microfonos', icono: 'microfonos',
             fondo: 'linear-gradient(120deg, #123f37 0%, #0f1115 70%)',
+            imagen: '',
         },
     ],
 
