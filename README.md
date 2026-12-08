@@ -1,6 +1,6 @@
 # Tienda Front
 
-Frontend de catálogo de la tienda de tecnología. Es un sitio estático (HTML + CSS + JavaScript + Bootstrap 5) que muestra los productos de la [**Tienda API**](https://github.com/yunilu96/Tienda.API). No tiene carrito ni pagos: los interesados consultan por WhatsApp, email o redes sociales.
+Frontend de catálogo de la tienda de tecnología. Es un sitio estático (HTML + CSS + JavaScript + Bootstrap 5) que muestra los productos de la [**Tienda API**](https://github.com/yunilu96/Tienda.API). Incluye cuentas de usuario (login con email o Google), perfil del cliente y un panel para que el administrador gestione los productos. Todavía no tiene carrito ni pagos: los interesados consultan por WhatsApp, email o redes sociales.
 
 Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superior en Desarrollo de Software.
 
@@ -21,14 +21,23 @@ Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superi
 - Indicador de disponibilidad: *Disponible*, *Últimas unidades* (3 o menos) o *Sin stock*.
 - Detalle del producto en un modal, con botones de WhatsApp y email que ya incluyen el nombre y el código del producto en el mensaje.
 - Secciones de servicios y contacto (WhatsApp, email, Instagram, Facebook, horario y ubicación).
+- **Cuentas de usuario:** el botón *Iniciar sesión* del menú abre un panel con email y contraseña, el botón de Google y el enlace para crear una cuenta (que abre el panel de registro).
+  - Un **cliente** va a su perfil (`perfil.html`): datos de la cuenta, historial de compras y cierre de sesión. En el menú, el botón se reemplaza por un ícono de usuario.
+  - El **administrador** va al panel (`admin.html`): lista de productos con búsqueda, y alta, edición y baja con subida de imagen.
+  - El token se guarda en `localStorage`. Si la API lo rechaza (sesión vencida, cerrada o iniciada en otro dispositivo), se borra y vuelve a aparecer el botón de login.
 
 ## Estructura
 
 ```
 ├── index.html              # Página del catálogo
+├── perfil.html             # Perfil del cliente (requiere sesión)
+├── admin.html              # Panel de productos (requiere sesión de admin)
 ├── css/styles.css          # Tema y estilos propios (sobre Bootstrap)
-├── js/config.js            # Datos editables: URL de la API, contacto, slides y servicios
-├── js/app.js               # Consume la API y arma la página
+├── js/config.js            # Datos editables: URL de la API, Google Client ID, contacto, slides y servicios
+├── js/sesion.js            # Sesión: token, llamadas a la API, botón y paneles de login/registro
+├── js/app.js               # Consume la API y arma la página del catálogo
+├── js/perfil.js            # Perfil y "Mis compras"
+├── js/admin.js             # Alta, edición y baja de productos
 ├── img/productos/          # Fotos de los productos (ver LEEME.md)
 └── netlify.toml            # Configuración de Netlify (sin build)
 ```
@@ -46,6 +55,8 @@ apiUrl: ['localhost', '127.0.0.1'].includes(location.hostname)
 ```
 
 Antes de publicar, reemplazar `TU-DOMINIO-HOSTINGER` por el dominio real de la API en Hostinger.
+
+**Login con Google:** completar `googleClientId` en `js/config.js` con el mismo Client ID que `GOOGLE_CLIENT_ID` en la API. En Google Cloud Console, en *Orígenes autorizados de JavaScript* del Client ID, agregar la URL de Netlify y, para desarrollo, `http://localhost:5500` y `http://127.0.0.1:5500`. Si `googleClientId` queda vacío, el botón de Google aparece deshabilitado.
 
 > La API solo acepta pedidos de los orígenes que figuran en su variable `CORS_ORIGIN`. Ahí tienen que estar la URL de Netlify y, para desarrollo, la de Live Server (ver el README de Tienda.API).
 

@@ -113,3 +113,61 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 }
 .wa-flotante:hover { transform: scale(1.08); color: #0b2e17; }
 .wa-flotante svg { width: 28px; height: 28px; }
+
+/* ---------- Sesión: botón, paneles de login/registro e ícono de usuario ---------- */
+.zona-usuario { position: relative; }
+.auth-pop {
+    position: absolute; top: calc(100% + 14px); right: 0; width: 320px; z-index: 1050;
+    background: var(--card-bg); border: 1px solid var(--bs-border-color); border-radius: 14px;
+    padding: 1.25rem; box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+    animation: aparecer .15s ease-out;
+}
+/* Flechita que apunta al botón */
+.auth-pop::before {
+    content: ""; position: absolute; top: -7px; right: 28px; width: 12px; height: 12px;
+    background: var(--card-bg); border-left: 1px solid var(--bs-border-color); border-top: 1px solid var(--bs-border-color);
+    transform: rotate(45deg);
+}
+.auth-pop[hidden] { display: none; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-6px); } }
+/* En el menú hamburguesa (móvil) el panel ocupa todo el ancho, debajo del botón */
+@media (max-width: 767.98px) {
+    .auth-pop { position: static; width: 100%; margin-top: .75rem; box-shadow: none; }
+    .auth-pop::before { display: none; }
+}
+.auth-pop__separador { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; color: var(--bs-secondary-color); font-size: .8rem; }
+.auth-pop__separador::before, .auth-pop__separador::after { content: ""; flex: 1; height: 1px; background: var(--bs-border-color); }
+.auth-google { min-height: 40px; display: flex; justify-content: center; }
+.btn-google { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; border-radius: 999px; font-weight: 500; }
+.btn-google svg { width: 18px; height: 18px; }
+
+.btn-usuario {
+    width: 38px; height: 38px; border-radius: 50%; display: inline-grid; place-items: center;
+    background: rgba(var(--bs-primary-rgb), .15); color: var(--bs-primary); border: 1px solid rgba(var(--bs-primary-rgb), .4);
+    transition: background .2s, color .2s;
+}
+.btn-usuario:hover, .btn-usuario:focus-visible { background: var(--bs-primary); color: #fff; }
+.btn-usuario svg { width: 20px; height: 20px; }
+.btn-icono svg { width: 16px; height: 16px; }
+
+/* ---------- Páginas de perfil y panel admin ---------- */
+.tarjeta { background: var(--card-bg); border: 1px solid var(--bs-border-color); border-radius: 14px; }
+.avatar {
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+    background: rgba(var(--bs-primary-rgb), .15); color: var(--bs-primary); font-size: 1.6rem; font-weight: 700;
+}
+.estado { font-size: .75rem; font-weight: 600; }
+.estado--aprobado { background: rgba(60, 207, 145, .15); color: #3ccf91; }
+.estado--pendiente { background: rgba(245, 185, 66, .15); color: #f5b942; }
+.estado--rechazado { background: rgba(255, 107, 107, .15); color: #ff6b6b; }
+
+.tabla-admin { --bs-table-bg: transparent; margin-bottom: 0; }
+.tabla-admin td, .tabla-admin th { vertical-align: middle; }
+.miniatura {
+    width: 52px; height: 52px; border-radius: 8px; display: grid; place-items: center; overflow: hidden;
+    background: linear-gradient(135deg, #222838, #191d28); color: var(--bs-primary);
+}
+.miniatura.con-foto { background: #f4f5f8; }
+.miniatura img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.miniatura svg { width: 26px; height: 26px; stroke-width: 1.4; }
+.vista-previa { width: 100%; aspect-ratio: 4 / 3; max-height: 180px; border-radius: 10px; background: #f4f5f8; object-fit: contain; padding: .5rem; }

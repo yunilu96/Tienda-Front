@@ -7,8 +7,16 @@ window.TIENDA_CONFIG = {
     eslogan: 'Especialistas en Logitech: gaming, streaming y productividad',
 
     // URL base de la API. El frontend (Netlify) y la API (Hostinger) están en dominios distintos.
-    // En la PC se usa la API local; publicado, la de Hostinger. Reemplazá el dominio por el real.
-    apiUrl: 'https://tienda-api.emalderete.com/api/v1',
+    // En la PC se usa la API local; publicado, la de Hostinger.
+    apiUrl: ['localhost', '127.0.0.1'].includes(location.hostname)
+        ? 'http://localhost:3000/api/v1'
+        : 'https://tienda-api.emalderete.com/api/v1',
+
+    // Login con Google: el mismo Client ID que GOOGLE_CLIENT_ID en el .env de la API
+    // (Google Cloud Console → APIs y servicios → Credenciales). Vacío = botón deshabilitado.
+    // En "Orígenes autorizados de JavaScript" tienen que estar la URL de Netlify y,
+    // para desarrollo, http://localhost:5500 y http://127.0.0.1:5500
+    googleClientId: '',
 
     moneda: { locale: 'es-AR', codigo: 'USD' },
 

@@ -288,5 +288,7 @@
 
     renderHero();
     renderEstatico();
+    Sesion.renderMenu();
+    Sesion.validarEnSegundoPlano();
     cargarProductos();
 })();
