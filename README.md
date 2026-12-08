@@ -2,7 +2,7 @@
 
 Frontend de catálogo de la tienda de tecnología. Es un sitio estático (HTML + CSS + JavaScript + Bootstrap 5) que muestra los productos de la [**Tienda API**](https://github.com/yunilu96/Tienda.API). Incluye cuentas de usuario (login con email o Google), perfil del cliente y un panel para que el administrador gestione los productos. Todavía no tiene carrito ni pagos: los interesados consultan por WhatsApp, email o redes sociales.
 
-Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superior en Desarrollo de Software.
+Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superior en Desarrollo de Software..
 
 **Autor/a:** Barrionuevo Romina Belen, Martinez Arias
 
