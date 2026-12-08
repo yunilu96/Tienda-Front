@@ -6,10 +6,10 @@ Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superi
 
 **Autor/a:** Barrionuevo Romina Belen, Martinez Arias
 
-| Parte                        | Dónde se publica | Proyecto      |
-|------------------------------|------------------|---------------|
-| Frontend (este proyecto)     | Netlify          | `Tienda.Front`|
-| API + base de datos MySQL    | Hostinger        | `Tienda.API`  |
+| Parte                        | Dónde se publica | Proyecto y URL |
+|------------------------------|------------------|----------------|
+| Frontend (este proyecto)     | Hostinger        | `Tienda.Front` · https://tienda-api-front.emalderete.com |
+| API + base de datos MySQL    | Hostinger        | `Tienda.API` · https://tienda-api.emalderete.com |
 
 ---
 
@@ -39,7 +39,7 @@ Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superi
 ├── js/perfil.js            # Perfil y "Mis compras"
 ├── js/admin.js             # Alta, edición y baja de productos
 ├── img/productos/          # Fotos de los productos (ver LEEME.md)
-└── netlify.toml            # Configuración de Netlify (sin build)
+└── .htaccess               # Configuración del servidor en Hostinger (https, caché de fotos, bloqueo de .git)
 ```
 
 ## Configuración
@@ -51,14 +51,12 @@ Todo lo editable está en [`js/config.js`](js/config.js): nombre de la tienda, e
 ```js
 apiUrl: ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'http://localhost:3000/api/v1'           // en la PC
-    : 'https://TU-DOMINIO-HOSTINGER/api/v1',   // publicado en Netlify
+    : 'https://tienda-api.emalderete.com/api/v1',  // publicado en Hostinger
 ```
 
-Antes de publicar, reemplazar `TU-DOMINIO-HOSTINGER` por el dominio real de la API en Hostinger.
+**Login con Google:** completar `googleClientId` en `js/config.js` con el mismo Client ID que `GOOGLE_CLIENT_ID` en la API. En Google Cloud Console, en *Orígenes autorizados de JavaScript* del Client ID, agregar `https://tienda-api-front.emalderete.com` y, para desarrollo, `http://localhost:5500` y `http://127.0.0.1:5500`. Si `googleClientId` queda vacío, el botón de Google aparece deshabilitado.
 
-**Login con Google:** completar `googleClientId` en `js/config.js` con el mismo Client ID que `GOOGLE_CLIENT_ID` en la API. En Google Cloud Console, en *Orígenes autorizados de JavaScript* del Client ID, agregar la URL de Netlify y, para desarrollo, `http://localhost:5500` y `http://127.0.0.1:5500`. Si `googleClientId` queda vacío, el botón de Google aparece deshabilitado.
-
-> La API solo acepta pedidos de los orígenes que figuran en su variable `CORS_ORIGIN`. Ahí tienen que estar la URL de Netlify y, para desarrollo, la de Live Server (ver el README de Tienda.API).
+> La API solo acepta pedidos de los orígenes que figuran en su variable `CORS_ORIGIN`. Ahí tienen que estar `https://tienda-api-front.emalderete.com` y, para desarrollo, la de Live Server (ver el README de Tienda.API).
 
 ## Ejecutar en local
 
@@ -67,18 +65,22 @@ Antes de publicar, reemplazar `TU-DOMINIO-HOSTINGER` por el dominio real de la A
 
 Abrir `index.html` con doble clic no sirve: la página se carga como `file://`, así que las fotos con rutas `/img/...` no aparecen y la API rechaza el origen.
 
-## Publicar en Netlify
+## Publicar en Hostinger
 
-1. Subir este proyecto a su propio repositorio de GitHub.
-2. En Netlify: **Add new site → Import an existing project**, elegir el repositorio.
-3. Dejar **Build command** vacío y **Publish directory** en `.` (ya viene en `netlify.toml`).
-4. Al terminar, copiar la URL del sitio (ej. `https://mi-tienda.netlify.app`) y agregarla a `CORS_ORIGIN` en la API de Hostinger.
+El frontend se publica en el subdominio **https://tienda-api-front.emalderete.com**, en el mismo servidor de Hostinger que la API. Es un sitio estático: no hay build, se suben los archivos tal cual.
 
-También se puede arrastrar la carpeta a **Netlify Drop** (https://app.netlify.com/drop), pero así no se actualiza sola con cada push.
+1. En hPanel → **Dominios → Subdominios**, el subdominio `tienda-api-front` ya tiene su carpeta (por ejemplo `public_html/tienda-api-front`).
+2. Activar el **certificado SSL** del subdominio (hPanel → **Seguridad → SSL**). Sin https no funcionan el login con Google ni los pedidos a la API.
+3. Subir los archivos a esa carpeta, de una de estas formas:
+   - **Git** (hPanel → **Avanzado → Git**): conectar este repositorio y elegir la carpeta del subdominio. Para actualizar, tocar **Implementar** (o configurar el despliegue automático).
+   - **Administrador de archivos** o FTP: subir todo menos `.git/` e `.idea/`.
+4. Verificar que se haya subido el **`.htaccess`** (es un archivo oculto): redirige a https, cachea las fotos una semana y bloquea el acceso a carpetas ocultas como `.git/`, que con el despliegue por Git queda dentro del sitio.
+5. En la API, `CORS_ORIGIN` y `FRONTEND_URL` tienen que ser `https://tienda-api-front.emalderete.com` (ver el README de Tienda.API).
+6. En Google Cloud Console, agregar `https://tienda-api-front.emalderete.com` a los *Orígenes autorizados de JavaScript* del Client ID.
 
 ## Imágenes de los productos
 
-- La API guarda en cada producto la ruta de su foto (columna `imagen`, ej. `/img/productos/hyperx-cloud-ii.jpg`). El archivo vive **en este proyecto**, en `img/productos/`, y lo sirve Netlify.
+- La API guarda en cada producto la ruta de su foto (columna `imagen`, ej. `/img/productos/hyperx-cloud-ii.jpg`). El archivo vive **en este proyecto**, en `img/productos/`, y se publica junto con el sitio.
 - La lista de archivos esperados para los productos de ejemplo está en [`img/productos/LEEME.md`](img/productos/LEEME.md).
 - También se puede usar una URL externa (`https://...`).
 - Si un producto no tiene imagen o el archivo no existe, se muestra el ícono de su categoría.
@@ -91,4 +93,6 @@ También se puede arrastrar la carpeta a **Netlify Drop** (https://app.netlify.c
 | "No pudimos cargar el catálogo" | La API no está corriendo o `apiUrl` apunta mal | Revisar `js/config.js` y que la API responda en `/api/v1/salud` |
 | En la consola: `blocked by CORS policy` | La URL del frontend no está en `CORS_ORIGIN` de la API | Agregarla (sin `/` al final) y reiniciar la API |
 | En la consola: `Mixed Content` | El sitio es `https` y la API es `http` | Usar la URL `https://` de la API en Hostinger |
+| El botón de Google muestra un error de origen | El subdominio no está en los *Orígenes autorizados de JavaScript* | Agregarlo en Google Cloud Console (puede tardar unos minutos en aplicarse) |
+| Error 500 en todo el sitio después de subirlo | El servidor no acepta alguna regla del `.htaccess` | Revisar el registro de errores en hPanel; como prueba, renombrar el `.htaccess` |
 | Una foto no aparece | El archivo no está en `img/productos/` o el nombre no coincide | Renombrar el archivo o actualizar el producto con `PUT` |

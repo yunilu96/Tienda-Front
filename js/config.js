@@ -6,7 +6,7 @@ window.TIENDA_CONFIG = {
     nombre: 'TechStore',
     eslogan: 'Especialistas en Logitech: gaming, streaming y productividad',
 
-    // URL base de la API. El frontend (Netlify) y la API (Hostinger) están en dominios distintos.
+    // URL base de la API. El frontend y la API están en subdominios distintos de Hostinger.
     // En la PC se usa la API local; publicado, la de Hostinger.
     apiUrl: ['localhost', '127.0.0.1'].includes(location.hostname)
         ? 'http://localhost:3000/api/v1'
@@ -14,7 +14,7 @@ window.TIENDA_CONFIG = {
 
     // Login con Google: el mismo Client ID que GOOGLE_CLIENT_ID en el .env de la API
     // (Google Cloud Console → APIs y servicios → Credenciales). Vacío = botón deshabilitado.
-    // En "Orígenes autorizados de JavaScript" tienen que estar la URL de Netlify y,
+    // En "Orígenes autorizados de JavaScript" tienen que estar https://tienda-api-front.emalderete.com y,
     // para desarrollo, http://localhost:5500 y http://127.0.0.1:5500
     googleClientId: '',
 

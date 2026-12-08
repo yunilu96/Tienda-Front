@@ -1,0 +1,26 @@
+# Configuración del sitio en Hostinger (servidor web LiteSpeed/Apache).
+# Sitio estático: no hay build, se publica la carpeta tal cual.
+
+# No mostrar el listado de archivos de una carpeta (ej. /img/productos/)
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Siempre por https: Google y la API lo necesitan
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Bloquear archivos y carpetas ocultos (.git, .idea, .gitignore, .htaccess...).
+    # Con el despliegue por Git, la carpeta .git queda dentro del sitio y expondría
+    # todo el historial del repositorio. Se deja pasar .well-known (certificado SSL).
+    RewriteRule "(^|/)\.(?!well-known/)" - [F]
+</IfModule>
+
+# Las fotos cambian poco: se cachean una semana en el navegador
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpe?g|png|webp|gif|svg|ico)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
