@@ -110,7 +110,7 @@
     };
 
     // ---------- Carrusel de destacados ----------
-    // El más caro de cada categoría. Cantidad por slide según el ancho de pantalla.
+    // Los productos que el admin marcó como destacados. Cantidad por slide según el ancho de pantalla.
     const porSlide = () => (window.innerWidth >= 992 ? 4 : window.innerWidth >= 576 ? 2 : 1);
     let ultimoPorSlide = 0;
 
@@ -119,13 +119,16 @@
         if (n === ultimoPorSlide || !estado.productos.length) return;
         ultimoPorSlide = n;
 
-        const mejores = Object.values(estado.productos.reduce((acc, p) => {
-            if (!acc[p.categoria] || p.precio > acc[p.categoria].precio) acc[p.categoria] = p;
-            return acc;
-        }, {}));
+        const destacados = estado.productos.filter((p) => p.destacado);
+        // Sin destacados no se muestra la sección (ni su link del menú)
+        $('#destacados').classList.toggle('d-none', !destacados.length);
+        document.querySelector('a[href="#destacados"]')?.parentElement.classList.toggle('d-none', !destacados.length);
+        if (!destacados.length) return;
+        // Las flechas solo si hay más de un slide
+        $('#destacados-flechas').classList.toggle('invisible', destacados.length <= n);
 
         const columna = `col-${12 / n}`;
-        $('#destacados-slides').innerHTML = enGrupos(mejores, n).map((grupo, i) => `
+        $('#destacados-slides').innerHTML = enGrupos(destacados, n).map((grupo, i) => `
             <div class="carousel-item ${i === 0 ? 'active' : ''}">
                 <div class="row g-4">${grupo.map((p) => `<div class="${columna}">${tarjeta(p)}</div>`).join('')}</div>
             </div>`).join('');
@@ -287,7 +290,7 @@
             if (!respuesta.ok || json.status !== 'success') throw new Error(json.message || 'Error al cargar');
 
             // MySQL devuelve DECIMAL como string: lo convertimos a número
-            estado.productos = json.data.map((p) => ({ ...p, precio: Number(p.precio), stock: Number(p.stock) }));
+            estado.productos = json.data.map((p) => ({ ...p, precio: Number(p.precio), stock: Number(p.stock), destacado: Boolean(p.destacado) }));
             ultimoPorSlide = 0;
             renderDestacados();
             renderChips();

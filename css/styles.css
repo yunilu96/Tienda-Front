@@ -246,3 +246,23 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
     color: #b48cff;
     line-height: 0;
 }
+
+/* ---------- Estrella de destacados (panel del admin) ---------- */
+/* Oculta hasta pasar el mouse por la fila; siempre visible si el producto es destacado */
+.estrella {
+    line-height: 0;
+    color: #f5b942;
+    opacity: 0;
+    transition: opacity .15s ease, transform .15s ease;
+}
+.estrella svg { fill: none; stroke: currentColor; }
+.estrella:hover { transform: scale(1.15); color: #f5b942; }
+.tabla-admin tr:hover .estrella,
+.estrella:focus-visible { opacity: .75; }
+.estrella--activa,
+.tabla-admin tr:hover .estrella--activa { opacity: 1; }
+.estrella--activa svg { fill: currentColor; }
+/* En pantallas táctiles no hay hover: se muestran tenues */
+@media (hover: none) {
+    .estrella { opacity: .45; }
+}

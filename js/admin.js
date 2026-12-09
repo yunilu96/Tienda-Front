@@ -59,19 +59,27 @@
         return `<span class="badge rounded-pill stock stock--ok">${stock}</span>`;
     };
 
+    // Estrella para destacar el producto en el carrusel de la home
+    const ICONO_ESTRELLA = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.49 1.08 6.33L12 17.31l-5.68 2.99 1.08-6.33-4.6-4.49 6.36-.92z" stroke-linejoin="round" stroke-width="1.6"/></svg>';
+    const botonEstrella = (p) => `
+        <button class="btn btn-link p-0 estrella${p.destacado ? ' estrella--activa' : ''}" type="button" data-destacar="${p.id}"
+            aria-pressed="${p.destacado}" aria-label="${p.destacado ? 'Quitar de destacados' : 'Destacar'}: ${escapar(p.nombre)}"
+            title="${p.destacado ? 'Destacado en la home (click para quitarlo)' : 'Destacar en la home'}">${ICONO_ESTRELLA}</button>`;
+
     const renderTabla = () => {
         const termino = estado.busqueda.trim().toLowerCase();
         const lista = estado.productos.filter((p) => !termino ||
             p.nombre.toLowerCase().includes(termino) || nombreCategoria(p.categoria).toLowerCase().includes(termino));
 
-        $('#contador').textContent = `${estado.productos.length} producto${estado.productos.length === 1 ? '' : 's'} en el catálogo`;
+        const destacados = estado.productos.filter((p) => p.destacado).length;
+        $('#contador').textContent = `${estado.productos.length} producto${estado.productos.length === 1 ? '' : 's'} en el catálogo · ${destacados} destacado${destacados === 1 ? '' : 's'} en la home`;
         $('#tabla').innerHTML = lista.length ? lista.map((p) => `
             <tr>
                 <td class="ps-3">
                     <div class="d-flex align-items-center gap-3">
                         ${miniatura(p)}
                         <div>
-                            <div class="fw-semibold">${escapar(p.nombre)}</div>
+                            <div class="fw-semibold d-flex align-items-center gap-2">${escapar(p.nombre)} ${botonEstrella(p)}</div>
                             <div class="text-body-secondary small">#${p.id}</div>
                         </div>
                     </div>
@@ -89,7 +97,7 @@
 
     const cargarProductos = async () => {
         const productos = await api('/productos', { auth: false });
-        estado.productos = productos.map((p) => ({ ...p, precio: Number(p.precio), stock: Number(p.stock) }));
+        estado.productos = productos.map((p) => ({ ...p, precio: Number(p.precio), stock: Number(p.stock), destacado: Boolean(p.destacado) }));
         renderTabla();
     };
 
@@ -229,7 +237,29 @@
     });
 
     // ---------- Eventos generales ----------
+    // Destacar: la estrella cambia al instante y vuelve atrás si la API falla
+    const alternarDestacado = async (producto) => {
+        const destacado = !producto.destacado;
+        producto.destacado = destacado;
+        renderTabla();
+        try {
+            await api(`/productos/${producto.id}/destacado`, { metodo: 'PATCH', body: { destacado } });
+            avisar(destacado ? `"${producto.nombre}" ahora es destacado` : `"${producto.nombre}" ya no es destacado`);
+        } catch (error) {
+            if (error.status === 401 || error.status === 403) { manejarError(error); return; }
+            producto.destacado = !destacado;
+            renderTabla();
+            avisar(error.message, 'danger');
+        }
+    };
+
     $('#tabla').addEventListener('click', (e) => {
+        const estrella = e.target.closest('[data-destacar]');
+        if (estrella) {
+            const producto = estado.productos.find((p) => p.id === Number(estrella.dataset.destacar));
+            if (producto) alternarDestacado(producto);
+            return;
+        }
         const editar = e.target.closest('[data-editar]');
         const eliminar = e.target.closest('[data-eliminar]');
         const buscar = (id) => estado.productos.find((p) => p.id === Number(id));
