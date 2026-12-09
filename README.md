@@ -59,6 +59,8 @@ Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superi
 
 Todo lo editable está en [`js/config.js`](js/config.js): nombre de la tienda, eslogan, moneda, datos de contacto, slides y servicios.
 
+**Moneda:** los precios se muestran en pesos argentinos (`moneda.codigo: 'ARS'`). Tiene que ser la misma moneda que `MP_MONEDA` en la API, que es en la que cobra Mercado Pago: si no coinciden, el cliente ve un precio y se le cobra el mismo número en otra moneda.
+
 **URL de la API:** el frontend la elige según dónde se abra:
 
 ```js
