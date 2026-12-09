@@ -83,6 +83,21 @@ apiUrl: ['localhost', '127.0.0.1'].includes(location.hostname)
 
 Abrir `index.html` con doble clic no sirve: la página se carga como `file://`, así que las fotos con rutas `/img/...` no aparecen y la API rechaza el origen.
 
+## Crear un producto
+
+1. Iniciar sesión con una cuenta de administrador.
+2. Abrir `admin.html` o elegir **Administración** desde el menú.
+3. En la pestaña **Productos**, presionar **+ Nuevo producto**.
+4. Completar:
+   - **Nombre:** entre 2 y 100 caracteres.
+   - **Categoría:** elegir una categoría existente cargada por la API.
+   - **Precio:** mayor que `0`, con hasta dos decimales.
+   - **Stock:** cantidad disponible; debe ser `0` o un número entero mayor.
+   - **Imagen:** opcional. Se puede subir un JPG, PNG o WEBP de hasta 2 MB, o indicar una ruta local `/img/productos/archivo.jpg` o una URL externa.
+5. Presionar **Crear producto**.
+
+La operación usa `POST /api/v1/productos`. Al pulsar **Editar** en un producto existente se puede modificar cualquiera de esos datos con `PUT /api/v1/productos/:id`; **Eliminar** usa `DELETE /api/v1/productos/:id`.
+
 ## Publicar en Hostinger
 
 El frontend se publica en el subdominio **https://tienda-api-front.emalderete.com**, en el mismo servidor de Hostinger que la API. Es un sitio estático: no hay build, se suben los archivos tal cual.
