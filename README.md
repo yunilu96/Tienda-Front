@@ -96,7 +96,7 @@ Abrir `index.html` con doble clic no sirve: la página se carga como `file://`, 
    - **Imagen:** opcional. Se puede subir un JPG, PNG o WEBP de hasta 2 MB, o indicar una ruta local `/img/productos/archivo.jpg` o una URL externa.
 5. Presionar **Crear producto**.
 
-La operación usa `POST /api/v1/productos`. Al pulsar **Editar** en un producto existente se puede modificar cualquiera de esos datos con `PUT /api/v1/productos/:id`; **Eliminar** usa `DELETE /api/v1/productos/:id`.
+La operación usa `POST /api/v1/productos`. Al pulsar **Editar** en un producto existente se puede modificar cualquiera de esos datos con `PUT /api/v1/productos/:id`; **Eliminar** usa `DELETE /api/v1/productos/:id`: el producto se quita también de los pedidos que lo tenían (se recalcula su total) y los pedidos que solo tenían ese producto se eliminan. El cuadro de confirmación avisa cuántos pedidos se ven afectados.
 
 ## Publicar en Hostinger
 

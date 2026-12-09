@@ -216,6 +216,16 @@
         estado.eliminando = producto;
         $('#eliminar-nombre').textContent = producto.nombre;
         $('#eliminar-error').classList.add('d-none');
+        // Aviso de los pedidos que lo incluyen (según la lista de la pestaña Pedidos)
+        const conProducto = pedidos.lista.filter((o) => o.items.some((i) => i.producto_id === producto.id));
+        const soloEse = conProducto.filter((o) => o.items.every((i) => i.producto_id === producto.id)).length;
+        const otros = conProducto.length - soloEse;
+        const partes = [
+            soloEse && `${soloEse} pedido${soloEse === 1 ? '' : 's'} que solo ${soloEse === 1 ? 'tiene' : 'tienen'} este producto se ${soloEse === 1 ? 'elimina' : 'eliminan'}`,
+            otros && `${otros} pedido${otros === 1 ? '' : 's'} lo ${otros === 1 ? 'pierde' : 'pierden'} como artículo (y se recalcula su total)`,
+        ].filter(Boolean);
+        $('#eliminar-pedidos').textContent = partes.length ? `Está en ${conProducto.length} pedido${conProducto.length === 1 ? '' : 's'}: ${partes.join('; ')}.` : '';
+        $('#eliminar-pedidos').classList.toggle('d-none', !partes.length);
         modalEliminar.show();
     };
 
@@ -223,13 +233,16 @@
         const boton = e.currentTarget;
         procesando($('#modalEliminar'), boton, true, 'Eliminando...');
         try {
-            await api(`/productos/${estado.eliminando.id}`, { metodo: 'DELETE' });
+            const r = await api(`/productos/${estado.eliminando.id}`, { metodo: 'DELETE' });
             procesando($('#modalEliminar'), boton, false);
             modalEliminar.hide();
-            avisar('Producto eliminado');
-            await cargarProductos();
+            const borrados = r.ordenesEliminadas?.length || 0;
+            const tocados = r.ordenesModificadas?.length || 0;
+            const detalle = [borrados && `${borrados} pedido${borrados === 1 ? '' : 's'} eliminado${borrados === 1 ? '' : 's'}`,
+                tocados && `${tocados} pedido${tocados === 1 ? '' : 's'} actualizado${tocados === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+            avisar(detalle ? `Producto eliminado (${detalle})` : 'Producto eliminado');
+            await Promise.all([cargarProductos(), cargarPedidos()]);
         } catch (error) {
-            // 409: tiene ventas registradas (la API sugiere dejarlo con stock 0)
             manejarError(error, $('#eliminar-error'));
         } finally {
             procesando($('#modalEliminar'), boton, false);
