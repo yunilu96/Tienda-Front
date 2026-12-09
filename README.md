@@ -1,6 +1,6 @@
 # Tienda Front
 
-Frontend de catálogo de la tienda de tecnología. Es un sitio estático (HTML + CSS + JavaScript + Bootstrap 5) que muestra los productos de la [**Tienda API**](https://github.com/yunilu96/Tienda.API). Incluye cuentas de usuario (login con email o Google), perfil del cliente y un panel para que el administrador gestione los productos. Todavía no tiene carrito ni pagos: los interesados consultan por WhatsApp, email o redes sociales.
+Frontend de catálogo de la tienda de tecnología. Es un sitio estático (HTML + CSS + JavaScript + Bootstrap 5) que muestra los productos de la [**Tienda API**](https://github.com/yunilu96/Tienda.API). Incluye cuentas de usuario (login con email o Google), carrito de compras con pago por Mercado Pago, perfil del cliente con su historial de compras y un panel para que el administrador gestione los productos. También se puede consultar por WhatsApp, email o redes sociales.
 
 Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superior en Desarrollo de Software..
 
@@ -22,9 +22,17 @@ Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superi
 - Detalle del producto en un modal, con botones de WhatsApp y email que ya incluyen el nombre y el código del producto en el mensaje.
 - Secciones de servicios y contacto (WhatsApp, email, Instagram, Facebook, horario y ubicación).
 - **Cuentas de usuario:** el botón *Iniciar sesión* del menú abre un panel con email y contraseña, el botón de Google y el enlace para crear una cuenta (que abre el panel de registro).
-  - Un **cliente** va a su perfil (`perfil.html`): datos de la cuenta, historial de compras y cierre de sesión. En el menú, el botón se reemplaza por un ícono de usuario.
+  - Un **cliente** se queda en la página donde estaba, y en el menú el botón se reemplaza por un ícono de usuario que lleva a su perfil (`perfil.html`): datos de la cuenta, historial de compras y cierre de sesión.
   - El **administrador** va al panel (`admin.html`): lista de productos con búsqueda, y alta, edición y baja con subida de imagen.
   - El token se guarda en `localStorage`. Si la API lo rechaza (sesión vencida, cerrada o iniciada en otro dispositivo), se borra y vuelve a aparecer el botón de login.
+- **Carrito de compras** (panel lateral, botón con contador en el menú):
+  - Se agrega desde el detalle del producto, eligiendo la cantidad (hasta el stock disponible).
+  - Sin sesión, "Agregar al carrito" abre el login y el producto se agrega solo después de iniciar sesión.
+  - Se guarda en la API (no en el navegador): no se pierde al cerrar la página ni si el pago no se completa.
+  - Se pueden cambiar cantidades, quitar productos y vaciarlo. Avisa si un producto se quedó sin stock suficiente.
+  - **Pagar con Mercado Pago** crea la orden en la API (`POST /pagos/checkout`) y lleva al checkout de Mercado Pago. Al terminar, Mercado Pago vuelve a `pago-exitoso.html`, `pago-pendiente.html` o `pago-fallido.html`, que le piden a la API que verifique el pago (`POST /pagos/confirmar`) y muestran el resultado real.
+  - El administrador no ve el carrito.
+- Los botones que esperan una respuesta de la API (ingresar, guardar o eliminar un producto, agregar al carrito, pagar) muestran un spinner mientras se procesa el pedido.
 
 ## Estructura
 
@@ -32,9 +40,14 @@ Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superi
 ├── index.html              # Página del catálogo
 ├── perfil.html             # Perfil del cliente (requiere sesión)
 ├── admin.html              # Panel de productos (requiere sesión de admin)
+├── pago-exitoso.html       # Vuelta desde Mercado Pago: pago aprobado
+├── pago-pendiente.html     # Vuelta desde Mercado Pago: pago pendiente
+├── pago-fallido.html       # Vuelta desde Mercado Pago: pago no completado
 ├── css/styles.css          # Tema y estilos propios (sobre Bootstrap)
 ├── js/config.js            # Datos editables: URL de la API, Google Client ID, contacto, slides y servicios
 ├── js/sesion.js            # Sesión: token, llamadas a la API, botón y paneles de login/registro
+├── js/carrito.js           # Carrito (panel lateral) y pago con Mercado Pago
+├── js/pago.js              # Verifica el pago al volver de Mercado Pago y muestra el resultado
 ├── js/app.js               # Consume la API y arma la página del catálogo
 ├── js/perfil.js            # Perfil y "Mis compras"
 ├── js/admin.js             # Alta, edición y baja de productos

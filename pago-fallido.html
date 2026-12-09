@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El pago no se completó · TechStore</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<!-- Mercado Pago vuelve a esta página después del pago (back_urls de la API). Todo lo arma js/pago.js -->
+<body class="d-flex flex-column min-vh-100" data-resultado="fallido">
+    <nav class="navbar sticky-top navbar-blur border-bottom">
+        <div class="container">
+            <a class="navbar-brand logo" href="index.html" data-nombre-tienda>TechStore</a>
+            <a class="btn btn-outline-secondary btn-sm rounded-pill px-3" href="index.html">Volver a la tienda</a>
+        </div>
+    </nav>
+
+    <main class="container py-5 flex-grow-1">
+        <div class="tarjeta p-4 p-md-5 mx-auto resultado-pago" id="resultado" aria-live="polite">
+            <div class="text-center text-body-secondary py-4">
+                <div class="spinner-border mb-3" role="status"></div>
+                <p class="mb-0">Verificando el pago...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/sesion.js"></script>
+    <script src="js/pago.js"></script>
+</body>
+</html>

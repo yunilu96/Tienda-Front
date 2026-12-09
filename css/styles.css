@@ -171,3 +171,41 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 .miniatura img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .miniatura svg { width: 26px; height: 26px; stroke-width: 1.4; }
 .vista-previa { width: 100%; aspect-ratio: 4 / 3; max-height: 180px; border-radius: 10px; background: #f4f5f8; object-fit: contain; padding: .5rem; }
+
+/* ---------- Carrito ---------- */
+.btn-carrito {
+    position: relative; width: 38px; height: 38px; border-radius: 50%; display: inline-grid; place-items: center;
+    background: transparent; color: var(--bs-body-color); border: 1px solid var(--bs-border-color);
+    transition: border-color .2s, color .2s;
+}
+.btn-carrito:hover, .btn-carrito:focus-visible { border-color: var(--bs-primary); color: var(--bs-primary); }
+.btn-carrito svg { width: 19px; height: 19px; }
+.btn-carrito__contador {
+    position: absolute; top: -5px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+    background: var(--bs-primary); color: #fff; font-size: .7rem; font-weight: 700; line-height: 19px; text-align: center;
+}
+.btn-carrito__contador.salto { animation: salto .4s ease-out; }
+@keyframes salto { 40% { transform: scale(1.35); } }
+
+.carrito { --bs-offcanvas-width: 420px; --bs-offcanvas-bg: var(--card-bg); }
+.carrito-item { display: grid; grid-template-columns: 64px 1fr auto; gap: .75rem; padding: .85rem 0; border-bottom: 1px solid var(--bs-border-color); }
+.carrito-item:last-child { border-bottom: none; }
+.carrito-item .miniatura { width: 64px; height: 64px; }
+.cantidad { display: inline-flex; align-items: center; border: 1px solid var(--bs-border-color); border-radius: 999px; overflow: hidden; }
+.cantidad button { width: 30px; height: 30px; border: none; background: transparent; color: var(--bs-body-color); font-size: 1rem; line-height: 1; }
+.cantidad button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.cantidad button:disabled { opacity: .35; }
+.cantidad span, .cantidad input { min-width: 30px; text-align: center; font-weight: 600; font-size: .9rem; }
+.cantidad input { width: 42px; border: none; background: transparent; color: inherit; -moz-appearance: textfield; }
+.cantidad input::-webkit-inner-spin-button, .cantidad input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.carrito-item.actualizando { opacity: .5; pointer-events: none; }
+.btn-quitar { border: none; background: none; color: var(--bs-secondary-color); font-size: .8rem; padding: 0; }
+.btn-quitar:hover { color: #ff6b6b; }
+
+/* ---------- Resultado del pago ---------- */
+.resultado-pago { max-width: 560px; }
+.resultado-pago__icono { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 1rem; }
+.resultado-pago__icono svg { width: 36px; height: 36px; }
+.resultado-pago__icono--ok { background: rgba(60, 207, 145, .15); color: #3ccf91; }
+.resultado-pago__icono--pendiente { background: rgba(245, 185, 66, .15); color: #f5b942; }
+.resultado-pago__icono--error { background: rgba(255, 107, 107, .15); color: #ff6b6b; }

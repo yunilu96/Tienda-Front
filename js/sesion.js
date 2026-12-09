@@ -85,20 +85,54 @@ window.Sesion = (() => {
         location.href = 'index.html';
     };
 
-    // A dónde va cada usuario después de iniciar sesión
-    const destino = (u) => (u.rol === 'admin' ? 'admin.html' : 'perfil.html');
+    // A dónde va cada usuario después de iniciar sesión:
+    // el admin a su panel; el cliente se queda donde estaba (o vuelve a la página protegida
+    // que lo mandó a iniciar sesión, ej. perfil.html)
+    const CLAVE_VOLVER = 'tienda_volver';
+    const destino = (u) => {
+        if (u.rol === 'admin') return 'admin.html';
+        const volver = sessionStorage.getItem(CLAVE_VOLVER);
+        sessionStorage.removeItem(CLAVE_VOLVER);
+        return volver || null; // null = recargar la página actual
+    };
+    const irA = (u) => {
+        const pagina = destino(u);
+        if (pagina) location.href = pagina;
+        else location.reload();
+    };
+    // Página de un rol distinto: el admin va a su panel y el cliente a su perfil
+    const paginaDelRol = (u) => (u.rol === 'admin' ? 'admin.html' : 'perfil.html');
+    const pedirLogin = () => {
+        sessionStorage.setItem(CLAVE_VOLVER, (location.pathname.split('/').pop() || 'index.html') + location.search);
+        location.replace('index.html#ingresar');
+    };
+
+    // ---------- Spinner en botones ----------
+    // cargando(boton, true, 'Guardando...') deshabilita el botón y muestra un spinner de Bootstrap;
+    // cargando(boton, false) lo deja como estaba
+    const cargando = (boton, activo, texto) => {
+        if (activo) {
+            boton.dataset.textoOriginal ??= boton.innerHTML;
+            boton.disabled = true;
+            boton.innerHTML = `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span role="status">${escapar(texto || boton.textContent.trim())}</span>`;
+        } else {
+            boton.disabled = false;
+            if (boton.dataset.textoOriginal !== undefined) boton.innerHTML = boton.dataset.textoOriginal;
+            delete boton.dataset.textoOriginal;
+        }
+    };
 
     // Para perfil.html y admin.html: exige sesión (y rol) y la valida con el servidor.
     // Devuelve el usuario actualizado o redirige.
     const exigir = async (rol) => {
-        if (!obtener()) { location.replace('index.html#ingresar'); return null; }
+        if (!obtener()) { pedirLogin(); return null; }
         try {
             const u = await api('/auth/perfil');
             guardar({ ...obtener(), usuario: u });
-            if (rol && u.rol !== rol) { location.replace(destino(u)); return null; }
+            if (rol && u.rol !== rol) { location.replace(paginaDelRol(u)); return null; }
             return u;
         } catch (error) {
-            if (error.status === 401) { location.replace('index.html#ingresar'); return null; }
+            if (error.status === 401) { pedirLogin(); return null; }
             throw error;
         }
     };
@@ -112,6 +146,7 @@ window.Sesion = (() => {
     const htmlPaneles = () => `
         <div class="auth-pop" id="pop-login" role="dialog" aria-labelledby="pop-login-titulo" hidden>
             <h2 class="h6 fw-bold mb-3" id="pop-login-titulo">Iniciar sesión</h2>
+            <div class="alert alert-info py-2 small d-none" data-aviso></div>
             <form id="form-login" novalidate>
                 <div class="mb-2">
                     <label class="form-label small mb-1" for="login-email">Email</label>
@@ -177,14 +212,13 @@ window.Sesion = (() => {
     // Ejecuta una acción de login con el botón deshabilitado y, si sale bien, lleva a su página
     const enviar = async (form, accion) => {
         const boton = $('button[type="submit"]', form);
-        boton.disabled = true;
+        cargando(boton, true, 'Ingresando...');
         try {
             const u = await accion();
-            location.href = destino(u);
+            irA(u); // el botón queda con el spinner hasta que cambia la página
         } catch (error) {
             mostrarError(form, error.message);
-        } finally {
-            boton.disabled = false;
+            cargando(boton, false);
         }
     };
 
@@ -233,6 +267,18 @@ window.Sesion = (() => {
         }
     };
 
+    // Abre el panel de login desde otra parte de la página (ej. "Agregar al carrito" sin sesión).
+    // En el celular el panel está dentro del menú hamburguesa: se despliega el menú primero
+    const abrirLogin = (mensaje) => {
+        if (!$('#btn-ingresar')) return;
+        if (window.innerWidth < 768) bootstrap.Collapse.getOrCreateInstance('#menu').show();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        abrirPanel('pop-login');
+        const aviso = $('#pop-login [data-aviso]');
+        aviso.textContent = mensaje || '';
+        aviso.classList.toggle('d-none', !mensaje);
+    };
+
     // Dibuja el botón o el ícono en el elemento #zona-usuario del menú
     const renderMenu = () => {
         const zona = $('#zona-usuario');
@@ -250,6 +296,7 @@ window.Sesion = (() => {
 
         $('#btn-ingresar').addEventListener('click', (e) => {
             e.stopPropagation();
+            $('#pop-login [data-aviso]').classList.add('d-none');
             const abierto = $('.auth-pop:not([hidden])');
             abrirPanel(abierto ? null : 'pop-login');
         });
@@ -281,7 +328,7 @@ window.Sesion = (() => {
         // Se cierra con Escape o con un click afuera
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abrirPanel(null); });
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.auth-pop, #btn-ingresar') && !e.target.closest('iframe')) abrirPanel(null);
+            if (!e.target.closest('.auth-pop, #btn-ingresar, [data-requiere-login]') && !e.target.closest('iframe')) abrirPanel(null);
         });
 
         // Desde perfil.html o admin.html sin sesión se llega con #ingresar: se abre el login
@@ -303,7 +350,7 @@ window.Sesion = (() => {
     };
 
     return {
-        $, escapar, api, ErrorApi, usuario, esAdmin, logout, exigir,
+        $, escapar, api, ErrorApi, usuario, esAdmin, logout, exigir, cargando, abrirLogin,
         renderMenu, validarEnSegundoPlano, ICONO_USUARIO,
     };
 })();

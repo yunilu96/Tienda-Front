@@ -188,7 +188,8 @@
                 <h3 class="fw-bold mb-0">${escapar(p.nombre)}</h3>
                 <div><span class="badge rounded-pill stock stock--${st.clase}">${st.texto}</span></div>
                 <span class="fs-2 fw-bold">${formatoPrecio.format(p.precio)}</span>
-                <p class="text-body-secondary small mb-1">¿Te interesa? Escribinos y te confirmamos precio final, formas de pago y envío.</p>
+                ${Sesion.esAdmin() ? '' : comprar(p)}
+                <p class="text-body-secondary small mb-1 mt-2">¿Tenés dudas? Escribinos y te asesoramos.</p>
                 <div class="row g-2">
                     <div class="col-sm-6 d-grid">${boton('whatsapp', 'WhatsApp', p)}</div>
                     <div class="col-sm-6 d-grid">${boton('email', 'Email', p)}</div>
@@ -196,6 +197,61 @@
             </div>`;
         modal.show();
     };
+
+    // Cantidad + "Agregar al carrito" (el admin no compra, no lo ve)
+    const comprar = (p) => {
+        if (p.stock <= 0) {
+            return '<button class="btn btn-secondary btn-lg w-100" type="button" disabled>Sin stock</button>';
+        }
+        const maximo = Math.min(p.stock, 99);
+        return `
+            <div class="d-flex gap-2 align-items-stretch" data-comprar="${p.id}">
+                <div class="cantidad" role="group" aria-label="Cantidad">
+                    <button type="button" data-paso="-1" aria-label="Una unidad menos" disabled>−</button>
+                    <input type="number" value="1" min="1" max="${maximo}" inputmode="numeric" aria-label="Cantidad" data-cantidad>
+                    <button type="button" data-paso="1" aria-label="Una unidad más" ${maximo <= 1 ? 'disabled' : ''}>+</button>
+                </div>
+                <button class="btn btn-primary btn-lg flex-grow-1" type="button" data-agregar data-requiere-login>Agregar al carrito</button>
+            </div>
+            <div class="alert alert-danger py-2 small mt-2 mb-0 d-none" data-error-carrito></div>`;
+    };
+
+    // Selector de cantidad y "Agregar al carrito" dentro del modal
+    const ajustarCantidad = (zona, valor) => {
+        const input = zona.querySelector('[data-cantidad]');
+        const maximo = Number(input.max);
+        const cantidad = Math.min(Math.max(1, Math.trunc(Number(valor)) || 1), maximo);
+        input.value = cantidad;
+        zona.querySelector('[data-paso="-1"]').disabled = cantidad <= 1;
+        zona.querySelector('[data-paso="1"]').disabled = cantidad >= maximo;
+        return cantidad;
+    };
+
+    $('#modal-contenido').addEventListener('click', async (e) => {
+        const zona = e.target.closest('[data-comprar]');
+        if (!zona) return;
+        const input = zona.querySelector('[data-cantidad]');
+        const paso = e.target.closest('[data-paso]');
+        if (paso) { ajustarCantidad(zona, Number(input.value) + Number(paso.dataset.paso)); return; }
+
+        const agregar = e.target.closest('[data-agregar]');
+        if (!agregar) return;
+        const error = $('#modal-contenido [data-error-carrito]');
+        error.classList.add('d-none');
+        const cantidad = ajustarCantidad(zona, input.value);
+        if (!Sesion.usuario()) modal.hide(); // se abre el login: el modal no debe taparlo
+        try {
+            const agregado = await Carrito.agregar(Number(zona.dataset.comprar), cantidad, agregar);
+            if (agregado) { modal.hide(); Carrito.abrir(); }
+        } catch (err) {
+            error.textContent = err.message; // ej. stock insuficiente contando lo que ya hay en el carrito
+            error.classList.remove('d-none');
+        }
+    });
+    $('#modal-contenido').addEventListener('change', (e) => {
+        const zona = e.target.closest('[data-comprar]');
+        if (zona && e.target.matches('[data-cantidad]')) ajustarCantidad(zona, e.target.value);
+    });
 
     // ---------- Secciones fijas ----------
     const renderEstatico = () => {
@@ -290,5 +346,6 @@
     renderEstatico();
     Sesion.renderMenu();
     Sesion.validarEnSegundoPlano();
+    Carrito.init({ iconoCategoria: (clave) => categoria(clave).icono });
     cargarProductos();
 })();

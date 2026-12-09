@@ -1,7 +1,7 @@
 // Panel del administrador: lista de productos con alta, edición y baja
 (async () => {
     const CONFIG = window.TIENDA_CONFIG;
-    const { $, escapar, api, exigir, logout } = window.Sesion;
+    const { $, escapar, api, exigir, logout, cargando } = window.Sesion;
 
     const formatoPrecio = new Intl.NumberFormat(CONFIG.moneda.locale, { style: 'currency', currency: CONFIG.moneda.codigo });
     const ICONO_IMAGEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
@@ -13,8 +13,24 @@
 
     const estado = { productos: [], categorias: [], busqueda: '', editando: null, eliminando: null };
 
-    const modalProducto = new bootstrap.Modal('#modalProducto');
-    const modalEliminar = new bootstrap.Modal('#modalEliminar');
+    // backdrop 'static': mientras se guarda, un click afuera no cierra el modal
+    const modalProducto = new bootstrap.Modal('#modalProducto', { backdrop: 'static' });
+    const modalEliminar = new bootstrap.Modal('#modalEliminar', { backdrop: 'static' });
+
+    // Mientras se procesa un pedido: spinner en el botón y el resto del modal bloqueado
+    // (campos, Cancelar, la X y la tecla Escape)
+    const procesando = (modalEl, boton, activo, texto) => {
+        if ((modalEl.dataset.ocupado === '1') === activo) return; // ya está en ese estado
+        modalEl.dataset.ocupado = activo ? '1' : '';
+        cargando(boton, activo, texto);
+        modalEl.querySelectorAll('input, select, [data-bs-dismiss]').forEach((el) => {
+            if (activo) { el.dataset.estabaDeshabilitado = el.disabled; el.disabled = true; }
+            else { el.disabled = el.dataset.estabaDeshabilitado === 'true'; delete el.dataset.estabaDeshabilitado; }
+        });
+    };
+    // Mientras está ocupado, el modal no se cierra (ni con Escape)
+    ['#modalProducto', '#modalEliminar'].forEach((sel) =>
+        $(sel).addEventListener('hide.bs.modal', (e) => { if ($(sel).dataset.ocupado === '1') e.preventDefault(); }));
     const aviso = new bootstrap.Toast('#aviso', { delay: 3500 });
 
     const avisar = (texto, tipo = 'success') => {
@@ -154,21 +170,22 @@
         }
 
         const boton = $('#btn-guardar');
-        boton.disabled = true;
+        const editando = estado.editando;
+        procesando($('#modalProducto'), boton, true, archivo ? 'Subiendo imagen...' : 'Guardando...');
         $('#form-error').classList.add('d-none');
         try {
-            const editando = estado.editando;
             await api(editando ? `/productos/${editando.id}` : '/productos', {
                 metodo: editando ? 'PUT' : 'POST',
                 body: datosDelFormulario(),
             });
+            procesando($('#modalProducto'), boton, false);
             modalProducto.hide();
             avisar(editando ? 'Producto actualizado' : 'Producto creado');
             await cargarProductos();
         } catch (error) {
             manejarError(error, $('#form-error'));
         } finally {
-            boton.disabled = false;
+            procesando($('#modalProducto'), boton, false);
         }
     });
 
@@ -195,9 +212,10 @@
 
     $('#btn-confirmar-eliminar').addEventListener('click', async (e) => {
         const boton = e.currentTarget;
-        boton.disabled = true;
+        procesando($('#modalEliminar'), boton, true, 'Eliminando...');
         try {
             await api(`/productos/${estado.eliminando.id}`, { metodo: 'DELETE' });
+            procesando($('#modalEliminar'), boton, false);
             modalEliminar.hide();
             avisar('Producto eliminado');
             await cargarProductos();
@@ -205,7 +223,7 @@
             // 409: tiene ventas registradas (la API sugiere dejarlo con stock 0)
             manejarError(error, $('#eliminar-error'));
         } finally {
-            boton.disabled = false;
+            procesando($('#modalEliminar'), boton, false);
         }
     });
 
