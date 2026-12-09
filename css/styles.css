@@ -157,8 +157,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
     background: rgba(var(--bs-primary-rgb), .15); color: var(--bs-primary); font-size: 1.6rem; font-weight: 700;
 }
 .estado { font-size: .75rem; font-weight: 600; }
-.estado--aprobado { background: rgba(60, 207, 145, .15); color: #3ccf91; }
 .estado--pendiente { background: rgba(245, 185, 66, .15); color: #f5b942; }
+.estado--en_preparacion { background: rgba(79, 140, 255, .18); color: #7aa8ff; }
+.estado--despachado { background: rgba(60, 207, 145, .15); color: #3ccf91; }
+.estado--cancelado { background: rgba(154, 161, 178, .15); color: #9aa1b2; }
 .estado--rechazado { background: rgba(255, 107, 107, .15); color: #ff6b6b; }
 
 .tabla-admin { --bs-table-bg: transparent; margin-bottom: 0; }

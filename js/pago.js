@@ -1,7 +1,7 @@
 // Resultado del pago: Mercado Pago vuelve a pago-exitoso.html, pago-fallido.html o
 // pago-pendiente.html y agrega a la URL el payment_id (entre otros datos).
 // La página NO confía en la URL: le pide a la API que consulte el pago a Mercado Pago
-// (POST /pagos/confirmar). Si está aprobado, la API marca la orden, descuenta el stock,
+// (POST /pagos/confirmar). Si está aprobado, la API pasa la orden a "en preparación", descuenta el stock,
 // vacía el carrito y manda los emails. Esto funciona aunque el webhook no llegue (ej. en local).
 (async () => {
     const CONFIG = window.TIENDA_CONFIG;
@@ -55,9 +55,20 @@
 
     // Lo que se muestra según el estado REAL de la orden (no según la página a la que volvió)
     const PANTALLAS = {
-        aprobado: (orden) => ({
+        en_preparacion: (orden) => ({
             icono: 'ok', titulo: '¡Gracias por tu compra!', orden,
-            texto: 'El pago fue aprobado. Te enviamos un email con el detalle y te vamos a contactar para coordinar la entrega.',
+            texto: 'El pago fue aprobado y ya estamos preparando tu pedido. Te enviamos un email con el detalle; podés seguir su estado en "Mis compras".',
+            botones: [BOTONES.compras, BOTONES.seguir],
+        }),
+        // Si se vuelve a abrir la página más tarde, la orden puede estar en otro estado
+        despachado: (orden) => ({
+            icono: 'ok', titulo: 'Tu pedido ya fue despachado', orden,
+            texto: 'El pago fue aprobado y tu pedido ya está en camino.',
+            botones: [BOTONES.compras, BOTONES.seguir],
+        }),
+        cancelado: (orden) => ({
+            icono: 'error', titulo: 'Este pedido está cancelado', orden,
+            texto: 'Si querés comprar estos productos, agregalos de nuevo al carrito.',
             botones: [BOTONES.compras, BOTONES.seguir],
         }),
         pendiente: (orden) => ({

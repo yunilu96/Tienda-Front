@@ -27,6 +27,20 @@
         <div id="error" class="alert alert-danger d-none" role="alert"></div>
 
         <div id="contenido" class="d-none">
+            <ul class="nav nav-pills mb-4 gap-2" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-productos" data-bs-toggle="pill" data-bs-target="#panel-productos" type="button" role="tab" aria-controls="panel-productos" aria-selected="true">Productos</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link d-flex align-items-center gap-2" id="tab-pedidos" data-bs-toggle="pill" data-bs-target="#panel-pedidos" type="button" role="tab" aria-controls="panel-pedidos" aria-selected="false">
+                        Pedidos <span class="badge rounded-pill text-bg-warning d-none" id="pedidos-para-preparar" title="Pedidos pagados para preparar"></span>
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+            <!-- ===== Productos ===== -->
+            <section class="tab-pane fade show active" id="panel-productos" role="tabpanel" aria-labelledby="tab-productos" tabindex="0">
             <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
                     <h1 class="h3 fw-bold mb-1">Productos</h1>
@@ -52,6 +66,22 @@
                         <tbody id="tabla"></tbody>
                     </table>
                 </div>
+            </div>
+            </section>
+
+            <!-- ===== Pedidos ===== -->
+            <section class="tab-pane fade" id="panel-pedidos" role="tabpanel" aria-labelledby="tab-pedidos" tabindex="0">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+                    <div>
+                        <h2 class="h3 fw-bold mb-1">Pedidos</h2>
+                        <p class="text-body-secondary mb-0" id="pedidos-contador"></p>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="btn-actualizar-pedidos" type="button">Actualizar</button>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3" id="pedidos-filtros" role="tablist" aria-label="Filtrar por estado"></div>
+                <div class="alert alert-danger d-none" id="pedidos-error"></div>
+                <div class="d-flex flex-column gap-3" id="pedidos-lista" aria-live="polite"></div>
+            </section>
             </div>
         </div>
     </main>
@@ -118,6 +148,24 @@
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn btn-danger" id="btn-confirmar-eliminar">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Modal: confirmar cambio de estado de un pedido ===== -->
+    <div class="modal fade" id="modalEstado" tabindex="-1" aria-labelledby="estado-titulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-4">
+                    <h2 class="h5 fw-bold mb-2" id="estado-titulo"></h2>
+                    <p class="mb-0" id="estado-texto"></p>
+                    <div class="alert alert-warning py-2 small mt-3 mb-0 d-none" id="estado-advertencia"></div>
+                    <div class="alert alert-danger py-2 small mt-3 mb-0 d-none" id="estado-error"></div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                    <button type="button" class="btn btn-primary" id="btn-confirmar-estado">Confirmar</button>
                 </div>
             </div>
         </div>

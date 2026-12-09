@@ -1,7 +1,7 @@
 // Panel del administrador: lista de productos con alta, edición y baja
 (async () => {
     const CONFIG = window.TIENDA_CONFIG;
-    const { $, escapar, api, exigir, logout, cargando } = window.Sesion;
+    const { $, escapar, api, exigir, logout, cargando, ESTADOS_ORDEN, badgeEstado } = window.Sesion;
 
     const formatoPrecio = new Intl.NumberFormat(CONFIG.moneda.locale, { style: 'currency', currency: CONFIG.moneda.codigo });
     const ICONO_IMAGEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
@@ -16,6 +16,7 @@
     // backdrop 'static': mientras se guarda, un click afuera no cierra el modal
     const modalProducto = new bootstrap.Modal('#modalProducto', { backdrop: 'static' });
     const modalEliminar = new bootstrap.Modal('#modalEliminar', { backdrop: 'static' });
+    const modalEstado = new bootstrap.Modal('#modalEstado', { backdrop: 'static' });
 
     // Mientras se procesa un pedido: spinner en el botón y el resto del modal bloqueado
     // (campos, Cancelar, la X y la tecla Escape)
@@ -29,7 +30,7 @@
         });
     };
     // Mientras está ocupado, el modal no se cierra (ni con Escape)
-    ['#modalProducto', '#modalEliminar'].forEach((sel) =>
+    ['#modalProducto', '#modalEliminar', '#modalEstado'].forEach((sel) =>
         $(sel).addEventListener('hide.bs.modal', (e) => { if ($(sel).dataset.ocupado === '1') e.preventDefault(); }));
     const aviso = new bootstrap.Toast('#aviso', { delay: 3500 });
 
@@ -239,6 +240,132 @@
     $('#btn-nuevo').addEventListener('click', () => abrirFormulario());
     $('#btn-logout').addEventListener('click', (e) => { e.currentTarget.disabled = true; logout(); });
 
+    // ---------- Pedidos ----------
+    const formatoFechaHora = new Intl.DateTimeFormat(CONFIG.moneda.locale, { dateStyle: 'medium', timeStyle: 'short' });
+    // Botones de cada estado (los mismos cambios que permite la API)
+    const ACCIONES = {
+        en_preparacion: [{ estado: 'despachado', texto: 'Marcar como despachado', clase: 'btn-primary' },
+            { estado: 'cancelado', texto: 'Cancelar', clase: 'btn-outline-danger' }],
+        pendiente: [{ estado: 'cancelado', texto: 'Cancelar', clase: 'btn-outline-danger' }],
+        rechazado: [{ estado: 'cancelado', texto: 'Cancelar', clase: 'btn-outline-danger' }],
+    };
+    // Orden de los filtros: primero lo que hay que atender
+    const FILTROS = ['en_preparacion', 'pendiente', 'despachado', 'rechazado', 'cancelado'];
+    const pedidos = { lista: [], filtro: 'en_preparacion', cambio: null };
+
+    const renderFiltros = () => {
+        const conteo = pedidos.lista.reduce((acc, o) => ({ ...acc, [o.estado]: (acc[o.estado] || 0) + 1 }), {});
+        const opciones = [...FILTROS.map((e) => [e, ESTADOS_ORDEN[e], conteo[e] || 0]), ['todos', 'Todos', pedidos.lista.length]];
+        $('#pedidos-filtros').innerHTML = opciones.map(([clave, nombre, cantidad]) => {
+            const activo = pedidos.filtro === clave;
+            return `<button class="btn btn-sm chip ${activo ? 'btn-primary' : 'btn-outline-secondary'}" type="button" data-filtro="${clave}" role="tab" aria-selected="${activo}">
+                ${escapar(nombre)} <span class="badge rounded-pill ms-1">${cantidad}</span></button>`;
+        }).join('');
+
+        const paraPreparar = conteo.en_preparacion || 0;
+        $('#pedidos-para-preparar').textContent = paraPreparar;
+        $('#pedidos-para-preparar').classList.toggle('d-none', !paraPreparar);
+    };
+
+    const renderPedidos = () => {
+        renderFiltros();
+        const lista = pedidos.filtro === 'todos' ? pedidos.lista : pedidos.lista.filter((o) => o.estado === pedidos.filtro);
+        $('#pedidos-contador').textContent = `${pedidos.lista.length} pedido${pedidos.lista.length === 1 ? '' : 's'} en total`;
+        $('#pedidos-lista').innerHTML = lista.length ? lista.map((o) => `
+            <article class="tarjeta p-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div><span class="fw-semibold">Pedido #${o.id}</span>
+                            <span class="text-body-secondary small ms-2">${formatoFechaHora.format(new Date(o.created_at))}</span></div>
+                        <div class="small">${escapar(o.usuario_nombre)} · <a href="mailto:${escapar(o.usuario_email)}">${escapar(o.usuario_email)}</a></div>
+                    </div>
+                    ${badgeEstado(o.estado)}
+                </div>
+                <ul class="list-unstyled small mb-2">
+                    ${o.items.map((i) => `
+                        <li class="d-flex justify-content-between gap-3">
+                            <span>${Number(i.cantidad)} × ${escapar(i.nombre)}</span>
+                            <span class="text-body-secondary">${formatoPrecio.format(Number(i.precio_unitario) * Number(i.cantidad))}</span>
+                        </li>`).join('')}
+                </ul>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        ${(ACCIONES[o.estado] || []).map((a) =>
+                            `<button class="btn btn-sm ${a.clase}" type="button" data-pedido="${o.id}" data-estado="${a.estado}">${a.texto}</button>`).join('')}
+                        ${o.mp_payment_id ? `<span class="small text-body-secondary align-self-center">Pago MP #${escapar(o.mp_payment_id)}</span>` : ''}
+                    </div>
+                    <div class="fw-bold ms-auto">Total ${formatoPrecio.format(Number(o.total))}</div>
+                </div>
+            </article>`).join('')
+            : '<div class="tarjeta text-center text-body-secondary py-5">No hay pedidos en este estado</div>';
+    };
+
+    const cargarPedidos = async () => {
+        $('#pedidos-error').classList.add('d-none');
+        try {
+            pedidos.lista = await api('/ordenes');
+            renderPedidos();
+        } catch (error) {
+            manejarError(error, $('#pedidos-error'));
+        }
+    };
+
+    const abrirCambioEstado = (pedido, estado) => {
+        pedidos.cambio = { pedido, estado };
+        const despachar = estado === 'despachado';
+        $('#estado-titulo').textContent = despachar ? `Despachar el pedido #${pedido.id}` : `Cancelar el pedido #${pedido.id}`;
+        $('#estado-texto').textContent = despachar
+            ? `El pedido de ${pedido.usuario_nombre} pasa a "Despachado". No se puede deshacer.`
+            : `El pedido de ${pedido.usuario_nombre} pasa a "Cancelado". No se puede deshacer.`;
+        const pagado = pedido.estado === 'en_preparacion' && !despachar;
+        $('#estado-advertencia').textContent = pagado
+            ? 'Este pedido ya está pagado: los productos vuelven al stock, pero el dinero hay que devolverlo desde Mercado Pago.'
+            : '';
+        $('#estado-advertencia').classList.toggle('d-none', !pagado);
+        $('#estado-error').classList.add('d-none');
+        const boton = $('#btn-confirmar-estado');
+        boton.textContent = despachar ? 'Marcar como despachado' : 'Cancelar pedido';
+        boton.className = `btn ${despachar ? 'btn-primary' : 'btn-danger'}`;
+        modalEstado.show();
+    };
+
+    $('#btn-confirmar-estado').addEventListener('click', async (e) => {
+        const boton = e.currentTarget;
+        const { pedido, estado } = pedidos.cambio;
+        procesando($('#modalEstado'), boton, true, estado === 'despachado' ? 'Despachando...' : 'Cancelando...');
+        try {
+            await api(`/ordenes/${pedido.id}/estado`, { metodo: 'PATCH', body: { estado } });
+            procesando($('#modalEstado'), boton, false);
+            modalEstado.hide();
+            avisar(estado === 'despachado' ? `Pedido #${pedido.id} despachado` : `Pedido #${pedido.id} cancelado`);
+            // Cancelar un pedido pagado devuelve stock: se refrescan también los productos
+            await Promise.all([cargarPedidos(), pedido.estado === 'en_preparacion' ? cargarProductos() : null]);
+        } catch (error) {
+            manejarError(error, $('#estado-error'));
+            if (error.status === 409) cargarPedidos(); // el pedido cambió mientras tanto (ej. se pagó)
+        } finally {
+            procesando($('#modalEstado'), boton, false);
+        }
+    });
+
+    $('#pedidos-filtros').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-filtro]');
+        if (chip) { pedidos.filtro = chip.dataset.filtro; renderPedidos(); }
+    });
+    $('#pedidos-lista').addEventListener('click', (e) => {
+        const boton = e.target.closest('[data-pedido]');
+        if (!boton) return;
+        const pedido = pedidos.lista.find((o) => o.id === Number(boton.dataset.pedido));
+        if (pedido) abrirCambioEstado(pedido, boton.dataset.estado);
+    });
+    $('#btn-actualizar-pedidos').addEventListener('click', async (e) => {
+        cargando(e.currentTarget, true, 'Actualizando...');
+        await cargarPedidos();
+        cargando(e.currentTarget, false);
+    });
+    // Al abrir la pestaña se traen los pedidos nuevos
+    $('#tab-pedidos').addEventListener('shown.bs.tab', cargarPedidos);
+
     // ---------- Inicio ----------
     document.querySelectorAll('[data-nombre-tienda]').forEach((el) => { el.textContent = CONFIG.nombre; });
     document.title = `Panel de administración · ${CONFIG.nombre}`;
@@ -248,7 +375,7 @@
         if (!usuario) return;
         $('#admin-nombre').textContent = usuario.nombre;
 
-        const [categorias] = await Promise.all([api('/productos/categorias', { auth: false }), cargarProductos()]);
+        const [categorias] = await Promise.all([api('/productos/categorias', { auth: false }), cargarProductos(), cargarPedidos()]);
         estado.categorias = categorias;
 
         $('#cargando').classList.add('d-none');
