@@ -142,6 +142,7 @@ window.Sesion = (() => {
         pendiente: 'Pago pendiente',
         en_preparacion: 'En preparación',
         despachado: 'Despachado',
+        entregado: 'Entregado',
         cancelado: 'Cancelado',
         rechazado: 'Pago rechazado',
     };

@@ -250,7 +250,7 @@
         rechazado: [{ estado: 'cancelado', texto: 'Cancelar', clase: 'btn-outline-danger' }],
     };
     // Orden de los filtros: primero lo que hay que atender
-    const FILTROS = ['en_preparacion', 'pendiente', 'despachado', 'rechazado', 'cancelado'];
+    const FILTROS = ['en_preparacion', 'pendiente', 'despachado', 'entregado', 'rechazado', 'cancelado'];
     const pedidos = { lista: [], filtro: 'en_preparacion', cambio: null };
 
     const renderFiltros = () => {

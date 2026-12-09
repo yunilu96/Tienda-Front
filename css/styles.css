@@ -159,7 +159,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 .estado { font-size: .75rem; font-weight: 600; }
 .estado--pendiente { background: rgba(245, 185, 66, .15); color: #f5b942; }
 .estado--en_preparacion { background: rgba(79, 140, 255, .18); color: #7aa8ff; }
-.estado--despachado { background: rgba(60, 207, 145, .15); color: #3ccf91; }
+.estado--despachado { background: rgba(180, 140, 255, .16); color: #b48cff; }
+.estado--entregado { background: rgba(60, 207, 145, .15); color: #3ccf91; }
 .estado--cancelado { background: rgba(154, 161, 178, .15); color: #9aa1b2; }
 .estado--rechazado { background: rgba(255, 107, 107, .15); color: #ff6b6b; }
 
@@ -211,3 +212,37 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 .resultado-pago__icono--ok { background: rgba(60, 207, 145, .15); color: #3ccf91; }
 .resultado-pago__icono--pendiente { background: rgba(245, 185, 66, .15); color: #f5b942; }
 .resultado-pago__icono--error { background: rgba(255, 107, 107, .15); color: #ff6b6b; }
+
+/* ---------- Envío simulado en "Mis compras" ---------- */
+.envio { --progreso: 0; --camion: 26px; }
+.envio__pista {
+    position: relative;
+    height: 30px;
+}
+.envio__pista::before { /* la ruta */
+    content: "";
+    position: absolute;
+    inset: auto 0 6px 0;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(154, 161, 178, .18);
+}
+.envio__barra {
+    position: absolute;
+    left: 0;
+    bottom: 6px;
+    height: 6px;
+    width: calc(var(--progreso) * 100%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b48cff, #3ccf91);
+}
+.envio--completo { --progreso: 1; }
+.envio--completo .envio__camion { color: #3ccf91; }
+.envio__camion {
+    position: absolute;
+    bottom: 10px;
+    left: calc(var(--progreso) * (100% - var(--camion)));
+    width: var(--camion);
+    color: #b48cff;
+    line-height: 0;
+}

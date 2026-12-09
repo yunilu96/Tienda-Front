@@ -66,6 +66,11 @@
             texto: 'El pago fue aprobado y tu pedido ya está en camino.',
             botones: [BOTONES.compras, BOTONES.seguir],
         }),
+        entregado: (orden) => ({
+            icono: 'ok', titulo: 'Tu pedido ya fue entregado', orden,
+            texto: '¡Gracias por tu compra! Esperamos que lo disfrutes.',
+            botones: [BOTONES.compras, BOTONES.seguir],
+        }),
         cancelado: (orden) => ({
             icono: 'error', titulo: 'Este pedido está cancelado', orden,
             texto: 'Si querés comprar estos productos, agregalos de nuevo al carrito.',

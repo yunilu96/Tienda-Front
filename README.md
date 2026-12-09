@@ -22,12 +22,12 @@ Trabajo Práctico Evaluativo de Laboratorio de Programación, Tecnicatura Superi
 - Detalle del producto en un modal, con botones de WhatsApp y email que ya incluyen el nombre y el código del producto en el mensaje.
 - Secciones de servicios y contacto (WhatsApp, email, Instagram, Facebook, horario y ubicación).
 - **Cuentas de usuario:** el botón *Iniciar sesión* del menú abre un panel con email y contraseña, el botón de Google y el enlace para crear una cuenta (que abre el panel de registro).
-  - Un **cliente** se queda en la página donde estaba, y en el menú el botón se reemplaza por un ícono de usuario que lleva a su perfil (`perfil.html`): datos de la cuenta, historial de pedidos con su estado y cierre de sesión. Los pedidos que todavía no pagó (*Pago pendiente* o *Pago rechazado*) se pueden cancelar.
+  - Un **cliente** se queda en la página donde estaba, y en el menú el botón se reemplaza por un ícono de usuario que lleva a su perfil (`perfil.html`): datos de la cuenta, historial de pedidos con su estado y cierre de sesión. Los pedidos que todavía no pagó (*Pago pendiente* o *Pago rechazado*) se pueden cancelar. Los *Despachados* muestran una barra con un camioncito que simula el envío: tarda 45 segundos mientras la página está abierta (si se cierra o recarga, vuelve a empezar) y al llegar el pedido pasa a *Entregado* (`POST /ordenes/:id/entregar`). Es una simulación para este proyecto de muestra.
   - El **administrador** va al panel (`admin.html`), con dos pestañas:
     - **Productos:** lista con búsqueda, y alta, edición y baja con subida de imagen.
     - **Pedidos:** todos los pedidos, filtrados por estado (por defecto, los *En preparación*, que son los pagados para preparar; la pestaña muestra cuántos hay). Desde ahí se marcan como *Despachado* o se cancelan. Cancelar un pedido pagado devuelve los productos al stock; el dinero se reintegra desde Mercado Pago.
   - El token se guarda en `localStorage`. Si la API lo rechaza (sesión vencida, cerrada o iniciada en otro dispositivo), se borra y vuelve a aparecer el botón de login.
-- **Estados de un pedido:** *Pago pendiente* → (pago aprobado) → *En preparación* → (admin) → *Despachado*. También pueden quedar en *Pago rechazado* (se puede reintentar el pago) o *Cancelado* (por el cliente si no pagó, o por el admin).
+- **Estados de un pedido:** *Pago pendiente* → (pago aprobado) → *En preparación* → (admin) → *Despachado* → *Entregado*. También pueden quedar en *Pago rechazado* (se puede reintentar el pago) o *Cancelado* (por el cliente si no pagó, o por el admin).
 - **Carrito de compras** (panel lateral, botón con contador en el menú):
   - Se agrega desde el detalle del producto, eligiendo la cantidad (hasta el stock disponible).
   - Sin sesión, "Agregar al carrito" abre el login y el producto se agrega solo después de iniciar sesión.
