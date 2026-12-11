@@ -1,0 +1,6 @@
+(function () {
+    BizTrackingA.XdcCallback({
+        xdc: "833bdb3df54f4059e4b7b461e8a9468c"
+    });
+})();
+;
