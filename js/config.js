@@ -16,7 +16,7 @@ window.TIENDA_CONFIG = {
     // (Google Cloud Console → APIs y servicios → Credenciales). Vacío = botón deshabilitado.
     // En "Orígenes autorizados de JavaScript" tienen que estar https://tienda-api-front.emalderete.com y,
     // para desarrollo, http://localhost:5500 y http://127.0.0.1:5500
-    googleClientId: '',
+    googleClientId: '613795519117-l891oigkct9mpm56anovi9rvnfmrrk4p.apps.googleusercontent.com',
 
     // Moneda en la que se muestran los precios. Tiene que coincidir con MP_MONEDA de la API
     // (la moneda en la que cobra Mercado Pago): la tienda trabaja en pesos argentinos
