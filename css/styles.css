@@ -248,11 +248,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 }
 
 /* ---------- Estrella de destacados (panel del admin) ---------- */
-/* Oculta hasta pasar el mouse por la fila; siempre visible si el producto es destacado */
+/* Siempre visible: tenue (solo el contorno) si no es destacado, rellena si lo es */
 .estrella {
     line-height: 0;
     color: #f5b942;
-    opacity: 0;
+    opacity: .4;
     transition: opacity .15s ease, transform .15s ease;
 }
 .estrella svg { fill: none; stroke: currentColor; }
@@ -262,7 +262,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 .estrella--activa,
 .tabla-admin tr:hover .estrella--activa { opacity: 1; }
 .estrella--activa svg { fill: currentColor; }
-/* En pantallas táctiles no hay hover: se muestran tenues */
-@media (hover: none) {
-    .estrella { opacity: .45; }
-}
+
+/* ---------- Productos deshabilitados ---------- */
+/* Fila apagada en el panel del admin (los botones siguen a mano) */
+.fila-inactiva td:not(:last-child) { opacity: .5; }
+/* Artículo del carrito que ya no está a la venta */
+.carrito-item--no-disponible .miniatura,
+.carrito-item--no-disponible h3 { opacity: .5; }

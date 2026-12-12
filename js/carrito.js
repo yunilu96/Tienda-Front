@@ -64,25 +64,30 @@ window.Carrito = (() => {
 
     const render = () => {
         const { items, total } = carrito;
-        const hayFaltantes = items.some((i) => i.sinStock);
+        // disponible === false: el admin deshabilitó el producto después de que se agregó al carrito
+        const hayNoDisponibles = items.some((i) => i.disponible === false);
+        const hayFaltantes = items.some((i) => i.disponible !== false && i.sinStock);
 
         $('#carrito-items').innerHTML = items.length ? `
+            ${hayNoDisponibles ? '<div class="alert alert-warning py-2 small">Hay productos que ya no están a la venta. Quitalos del carrito para poder pagar.</div>' : ''}
             ${hayFaltantes ? '<div class="alert alert-warning py-2 small">Algunos productos ya no tienen stock suficiente. Ajustá la cantidad para poder pagar.</div>' : ''}
             ${items.map((i) => `
-                <article class="carrito-item" data-producto="${i.producto_id}">
+                <article class="carrito-item${i.disponible === false ? ' carrito-item--no-disponible' : ''}" data-producto="${i.producto_id}">
                     ${miniatura(i)}
                     <div class="min-w-0">
                         <h3 class="h6 fw-semibold mb-1 text-truncate" title="${escapar(i.nombre)}">${escapar(i.nombre)}</h3>
                         <div class="small text-body-secondary mb-2">${formatoPrecio.format(i.precio)} c/u</div>
                         <div class="d-flex align-items-center gap-3">
+                            ${i.disponible === false ? '' : `
                             <div class="cantidad" role="group" aria-label="Cantidad de ${escapar(i.nombre)}">
                                 <button type="button" data-cambiar="-1" aria-label="Quitar una unidad">−</button>
                                 <span>${i.cantidad}</span>
                                 <button type="button" data-cambiar="1" aria-label="Agregar una unidad" ${i.cantidad >= i.stock ? 'disabled title="No hay más stock"' : ''}>+</button>
-                            </div>
+                            </div>`}
                             <button type="button" class="btn-quitar" data-quitar>Quitar</button>
                         </div>
-                        ${i.sinStock ? `<div class="small text-danger mt-1">Solo quedan ${i.stock} unidad${i.stock === 1 ? '' : 'es'}</div>` : ''}
+                        ${i.disponible === false ? '<div class="small text-danger mt-1">Ya no está a la venta</div>'
+                            : i.sinStock ? `<div class="small text-danger mt-1">Solo quedan ${i.stock} unidad${i.stock === 1 ? '' : 'es'}</div>` : ''}
                     </div>
                     <div class="fw-semibold text-end text-nowrap">${formatoPrecio.format(i.subtotal)}</div>
                 </article>`).join('')}`
@@ -94,7 +99,7 @@ window.Carrito = (() => {
 
         $('#carrito-pie').classList.toggle('d-none', !items.length);
         $('#carrito-total').textContent = formatoPrecio.format(total);
-        $('#btn-pagar').disabled = !items.length || hayFaltantes;
+        $('#btn-pagar').disabled = !items.length || hayFaltantes || hayNoDisponibles;
         $('#btn-vaciar').textContent = 'Vaciar carrito';
         delete $('#btn-vaciar').dataset.confirmar;
         actualizarContador();

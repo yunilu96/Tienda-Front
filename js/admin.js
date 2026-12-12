@@ -72,15 +72,17 @@
             p.nombre.toLowerCase().includes(termino) || nombreCategoria(p.categoria).toLowerCase().includes(termino));
 
         const destacados = estado.productos.filter((p) => p.destacado).length;
-        $('#contador').textContent = `${estado.productos.length} producto${estado.productos.length === 1 ? '' : 's'} en el catálogo · ${destacados} destacado${destacados === 1 ? '' : 's'} en la home`;
+        const deshabilitados = estado.productos.filter((p) => !p.activo).length;
+        $('#contador').textContent = `${estado.productos.length} producto${estado.productos.length === 1 ? '' : 's'} en el catálogo · ${destacados} destacado${destacados === 1 ? '' : 's'} en la home`
+            + (deshabilitados ? ` · ${deshabilitados} deshabilitado${deshabilitados === 1 ? '' : 's'}` : '');
         $('#tabla').innerHTML = lista.length ? lista.map((p) => `
-            <tr>
+            <tr class="${p.activo ? '' : 'fila-inactiva'}">
                 <td class="ps-3">
                     <div class="d-flex align-items-center gap-3">
                         ${miniatura(p)}
                         <div>
                             <div class="fw-semibold d-flex align-items-center gap-2">${escapar(p.nombre)} ${botonEstrella(p)}</div>
-                            <div class="text-body-secondary small">#${p.id}</div>
+                            <div class="text-body-secondary small">#${p.id}${p.activo ? '' : ' · <span class="badge rounded-pill text-bg-secondary">Deshabilitado</span>'}</div>
                         </div>
                     </div>
                 </td>
@@ -89,6 +91,8 @@
                 <td class="text-end">${stockBadge(p.stock)}</td>
                 <td class="text-end pe-3 text-nowrap">
                     <button class="btn btn-sm btn-outline-secondary" type="button" data-editar="${p.id}">Editar</button>
+                    <button class="btn btn-sm ${p.activo ? 'btn-outline-warning' : 'btn-outline-success'}" type="button" data-activar="${p.id}"
+                        title="${p.activo ? 'Ocultarlo de la tienda sin perder su historial' : 'Volver a mostrarlo y venderlo en la tienda'}">${p.activo ? 'Deshabilitar' : 'Habilitar'}</button>
                     <button class="btn btn-sm btn-outline-danger" type="button" data-eliminar="${p.id}">Eliminar</button>
                 </td>
             </tr>`).join('')
@@ -96,8 +100,11 @@
     };
 
     const cargarProductos = async () => {
-        const productos = await api('/productos', { auth: false });
-        estado.productos = productos.map((p) => ({ ...p, precio: Number(p.precio), stock: Number(p.stock), destacado: Boolean(p.destacado) }));
+        // /productos/todos incluye los deshabilitados (solo el admin puede pedirlo)
+        const productos = await api('/productos/todos');
+        estado.productos = productos.map((p) => ({
+            ...p, precio: Number(p.precio), stock: Number(p.stock), destacado: Boolean(p.destacado), activo: Boolean(p.activo),
+        }));
         renderTabla();
     };
 
@@ -212,36 +219,44 @@
     });
 
     // ---------- Eliminar ----------
+    // Un producto que ya está en pedidos no se borra (se perdería el historial): se ofrece deshabilitarlo
     const abrirEliminar = (producto) => {
-        estado.eliminando = producto;
-        $('#eliminar-nombre').textContent = producto.nombre;
+        const conPedidos = pedidos.lista.filter((o) => o.items.some((i) => i.producto_id === producto.id)).length;
+        estado.eliminando = { producto, deshabilitar: conPedidos > 0 };
+        const boton = $('#btn-confirmar-eliminar');
         $('#eliminar-error').classList.add('d-none');
-        // Aviso de los pedidos que lo incluyen (según la lista de la pestaña Pedidos)
-        const conProducto = pedidos.lista.filter((o) => o.items.some((i) => i.producto_id === producto.id));
-        const soloEse = conProducto.filter((o) => o.items.every((i) => i.producto_id === producto.id)).length;
-        const otros = conProducto.length - soloEse;
-        const partes = [
-            soloEse && `${soloEse} pedido${soloEse === 1 ? '' : 's'} que solo ${soloEse === 1 ? 'tiene' : 'tienen'} este producto se ${soloEse === 1 ? 'elimina' : 'eliminan'}`,
-            otros && `${otros} pedido${otros === 1 ? '' : 's'} lo ${otros === 1 ? 'pierde' : 'pierden'} como artículo (y se recalcula su total)`,
-        ].filter(Boolean);
-        $('#eliminar-pedidos').textContent = partes.length ? `Está en ${conProducto.length} pedido${conProducto.length === 1 ? '' : 's'}: ${partes.join('; ')}.` : '';
-        $('#eliminar-pedidos').classList.toggle('d-none', !partes.length);
+        $('#eliminar-pedidos').classList.add('d-none');
+
+        if (conPedidos) {
+            $('#eliminar-titulo').textContent = 'No se puede eliminar';
+            $('#eliminar-texto').innerHTML = `<strong>${escapar(producto.nombre)}</strong> está en ${conPedidos} pedido${conPedidos === 1 ? '' : 's'} y borrarlo dejaría ese historial incompleto.`;
+            $('#eliminar-pedidos').textContent = producto.activo
+                ? 'Podés deshabilitarlo: deja de verse y de venderse en la tienda, y lo volvés a habilitar cuando quieras.'
+                : 'Ya está deshabilitado, así que no aparece en la tienda.';
+            $('#eliminar-pedidos').classList.remove('d-none');
+            boton.textContent = 'Deshabilitar';
+            boton.className = 'btn btn-warning';
+            boton.classList.toggle('d-none', !producto.activo);
+        } else {
+            $('#eliminar-titulo').textContent = 'Eliminar producto';
+            $('#eliminar-texto').innerHTML = `¿Seguro que querés eliminar <strong>${escapar(producto.nombre)}</strong>? No se puede deshacer.`;
+            boton.textContent = 'Eliminar';
+            boton.className = 'btn btn-danger';
+        }
         modalEliminar.show();
     };
 
     $('#btn-confirmar-eliminar').addEventListener('click', async (e) => {
         const boton = e.currentTarget;
-        procesando($('#modalEliminar'), boton, true, 'Eliminando...');
+        const { producto, deshabilitar } = estado.eliminando;
+        procesando($('#modalEliminar'), boton, true, deshabilitar ? 'Deshabilitando...' : 'Eliminando...');
         try {
-            const r = await api(`/productos/${estado.eliminando.id}`, { metodo: 'DELETE' });
+            if (deshabilitar) await api(`/productos/${producto.id}/activo`, { metodo: 'PATCH', body: { activo: false } });
+            else await api(`/productos/${producto.id}`, { metodo: 'DELETE' });
             procesando($('#modalEliminar'), boton, false);
             modalEliminar.hide();
-            const borrados = r.ordenesEliminadas?.length || 0;
-            const tocados = r.ordenesModificadas?.length || 0;
-            const detalle = [borrados && `${borrados} pedido${borrados === 1 ? '' : 's'} eliminado${borrados === 1 ? '' : 's'}`,
-                tocados && `${tocados} pedido${tocados === 1 ? '' : 's'} actualizado${tocados === 1 ? '' : 's'}`].filter(Boolean).join(', ');
-            avisar(detalle ? `Producto eliminado (${detalle})` : 'Producto eliminado');
-            await Promise.all([cargarProductos(), cargarPedidos()]);
+            avisar(deshabilitar ? `"${producto.nombre}" deshabilitado` : 'Producto eliminado');
+            await cargarProductos();
         } catch (error) {
             manejarError(error, $('#eliminar-error'));
         } finally {
@@ -250,6 +265,22 @@
     });
 
     // ---------- Eventos generales ----------
+    // Habilitar / deshabilitar: igual que la estrella, cambia al instante y vuelve atrás si la API falla
+    const alternarActivo = async (producto) => {
+        const activo = !producto.activo;
+        producto.activo = activo;
+        renderTabla();
+        try {
+            await api(`/productos/${producto.id}/activo`, { metodo: 'PATCH', body: { activo } });
+            avisar(activo ? `"${producto.nombre}" vuelve a estar a la venta` : `"${producto.nombre}" deshabilitado: ya no se muestra en la tienda`);
+        } catch (error) {
+            if (error.status === 401 || error.status === 403) { manejarError(error); return; }
+            producto.activo = !activo;
+            renderTabla();
+            avisar(error.message, 'danger');
+        }
+    };
+
     // Destacar: la estrella cambia al instante y vuelve atrás si la API falla
     const alternarDestacado = async (producto) => {
         const destacado = !producto.destacado;
@@ -274,9 +305,11 @@
             return;
         }
         const editar = e.target.closest('[data-editar]');
+        const activar = e.target.closest('[data-activar]');
         const eliminar = e.target.closest('[data-eliminar]');
         const buscar = (id) => estado.productos.find((p) => p.id === Number(id));
         if (editar) abrirFormulario(buscar(editar.dataset.editar));
+        if (activar) alternarActivo(buscar(activar.dataset.activar));
         if (eliminar) abrirEliminar(buscar(eliminar.dataset.eliminar));
     });
     $('#buscador').addEventListener('input', (e) => { estado.busqueda = e.target.value; renderTabla(); });
