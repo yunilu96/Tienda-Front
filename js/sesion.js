@@ -64,8 +64,10 @@ window.Sesion = (() => {
     };
 
     // ---------- Acciones de sesión ----------
+    const CLAVE_SIN_AUTO = 'tienda_sin_auto_google'; // se cerró sesión a mano: One Tap pregunta en vez de entrar solo
     const iniciar = (datos) => {
         guardar({ token: datos.token, usuario: datos.usuario });
+        localStorage.removeItem(CLAVE_SIN_AUTO);
         return datos.usuario;
     };
 
@@ -82,6 +84,8 @@ window.Sesion = (() => {
     const logout = async () => {
         try { await api('/auth/logout', { metodo: 'POST' }); } catch { /* si falla, igual se cierra acá */ }
         borrar();
+        // Sin esto, One Tap volvería a iniciar sesión solo apenas se recarga la página
+        localStorage.setItem(CLAVE_SIN_AUTO, '1');
         location.href = 'index.html';
     };
 
@@ -246,9 +250,22 @@ window.Sesion = (() => {
                     client_id: CONFIG.googleClientId,
                     callback: async ({ credential }) => {
                         const panel = $('.auth-pop:not([hidden])');
-                        const form = $('form', panel);
-                        await enviar(form, () => loginGoogle(credential));
+                        if (panel) {
+                            await enviar($('form', panel), () => loginGoogle(credential));
+                            return;
+                        }
+                        // Vino de One Tap, con los paneles cerrados: si falla, se abre el login para mostrar el error
+                        try {
+                            irA(await loginGoogle(credential));
+                        } catch (error) {
+                            abrirPanel('pop-login');
+                            mostrarError($('#form-login'), error.message);
+                        }
                     },
+                    // One Tap: si ya se entró antes con una sola cuenta de Google, inicia sesión sin tocar nada
+                    auto_select: !localStorage.getItem(CLAVE_SIN_AUTO),
+                    cancel_on_tap_outside: false,
+                    itp_support: true, // que también aparezca en Safari
                 });
                 resolve();
             };
@@ -277,6 +294,18 @@ window.Sesion = (() => {
         } catch {
             contenedor.innerHTML = '<p class="small text-body-secondary text-center mb-0">No se pudo cargar el inicio de sesión con Google.</p>';
         }
+    };
+
+    // One Tap: el cartel de Google "Continuar como ..." que aparece solo, sin abrir el panel de login.
+    // Se muestra una sola vez por carga de página
+    let oneTapPedido = false;
+    const mostrarOneTap = async () => {
+        if (oneTapPedido || !CONFIG.googleClientId) return;
+        oneTapPedido = true;
+        try {
+            await cargarGoogle();
+            if (!usuario()) google.accounts.id.prompt();
+        } catch { /* sin Google, queda el login normal */ }
     };
 
     // Abre el panel de login desde otra parte de la página (ej. "Agregar al carrito" sin sesión).
@@ -348,6 +377,8 @@ window.Sesion = (() => {
             history.replaceState(null, '', location.pathname);
             abrirPanel('pop-login');
         }
+
+        mostrarOneTap();
     };
 
     // En la tienda: si hay sesión guardada, se confirma con el servidor que siga activa.
